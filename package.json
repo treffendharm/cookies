@@ -8,6 +8,16 @@
     "author": "Harm van de Kraats",
     "license": "ISC",
     "devDependencies": {
-        "@labelvier/starter-kit-engine": "^1.4.0"
+        "@labelvier/starter-kit-engine": "^1.4.5"
+    },
+    "overrides": {
+        "cross-spawn@<6.0.7": "^6.0.10",
+        "fast-uri": "^3.1.9",
+        "decode-uri-component@<0.5.1": "^0.5.1",
+        "braces@<3.0.3": "^3.0.3",
+        "semver-regex@<3.1.4": "^3.1.4",
+        "http-cache-semantics@<4.1.1": "^4.1.1",
+        "axios@<0.32.1": "^0.35.0",
+        "send@<0.19.0": "^0.19.0"
     }
 }

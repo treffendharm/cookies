@@ -1,5 +1,8 @@
 name: Release
 
+# Alleen taggen is genoeg: git tag -a v1.2.3 -m "Wat er veranderd is" && git push origin v1.2.3
+# De versie komt uit de tag, de tagtekst wordt de changelog.
+
 on:
   push:
     tags:
@@ -13,23 +16,48 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Check version
+      - name: Read tag
         run: |
-          TAG="${GITHUB_REF_NAME#v}"
-          HEADER=$(grep -m1 '^Version:' treffendCookies.php | awk '{print $2}')
-          CONSTANT=$(grep -m1 "TREFFENDCOOKIE_PLUGIN_VERSION'," treffendCookies.php | sed -E "s/.*, '([^']+)'.*/\1/")
-          STABLE=$(grep -m1 '^Stable tag:' readme.txt | awk '{print $3}')
-          echo "tag=$TAG header=$HEADER constant=$CONSTANT readme=$STABLE"
-          if [ "$TAG" != "$HEADER" ] || [ "$TAG" != "$CONSTANT" ] || [ "$TAG" != "$STABLE" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME komt niet overeen met de versie in treffendCookies.php of readme.txt"
-            exit 1
-          fi
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          git tag -l --format='%(contents)' "$GITHUB_REF_NAME" | sed '/-----BEGIN PGP/,$d' | sed '/^[[:space:]]*$/d' > notes.txt
+          [ -s notes.txt ] || git log -1 --format=%s > notes.txt
+          cat notes.txt
+
+      - name: Set version and changelog
+        run: |
+          sed -i -E "s/^Version: .*/Version: $VERSION/" treffendCookies.php
+          sed -i -E "s/(TREFFENDCOOKIE_PLUGIN_VERSION', ')[^']+/\1$VERSION/" treffendCookies.php
+          sed -i -E "s/^Stable tag: .*/Stable tag: $VERSION/" readme.txt
+          python3 - <<'EOF'
+          import os
+          version = os.environ['VERSION']
+          readme = open('readme.txt').read()
+          if f'= {version} =' not in readme:
+              lines = [l.strip().lstrip('*- ').strip() for l in open('notes.txt')]
+              items = '\n'.join(f'* {l}' for l in lines if l)
+              readme = readme.replace('== Changelog ==\n', f'== Changelog ==\n\n= {version} =\n{items}\n', 1)
+              open('readme.txt', 'w').write(readme)
+          EOF
+          git diff
+
+      - name: Commit version to main and move tag
+        run: |
+          if git diff --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Versie $VERSION"
+          git push origin HEAD:main || echo "::warning::Kon main niet bijwerken (tag stond niet op de laatste commit van main). De release klopt wel."
+          git tag -f -a "$GITHUB_REF_NAME" -F notes.txt
+          git push -f origin "refs/tags/$GITHUB_REF_NAME"
 
       - name: Build zip
         run: |
           mkdir -p build/cookies
-          rsync -a --exclude-from=.distignore ./ build/cookies/
+          rsync -a --exclude-from=.distignore --exclude notes.txt ./ build/cookies/
           cd build && zip -qr cookies.zip cookies
 
       - name: Publish release
@@ -37,5 +65,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+            || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.txt --verify-tag
           gh release upload "$GITHUB_REF_NAME" build/cookies.zip --clobber

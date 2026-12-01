@@ -12,21 +12,24 @@ Vanaf versie 3.1.0 werkt de plugin zichzelf bij via GitHub Releases. Sites met e
 ## Een update uitbrengen
 
 1. Pas de code aan. Gewijzigde JS of SCSS? Draai eerst `npm run build` en commit `dist/` en `style.css` mee.
-2. Verhoog het versienummer op drie plekken (alle drie gelijk):
-   - `Version:` in de header van `treffendCookies.php`
-   - `TREFFENDCOOKIE_PLUGIN_VERSION` in `treffendCookies.php`
-   - `Stable tag:` in `readme.txt`
-3. Zet bovenaan bij `== Changelog ==` in `readme.txt` wat er veranderd is. Dit ziet de klant bij *Details bekijken*.
-4. Commit en push naar `main`.
-5. Tag en push:
+2. Commit en push naar `main`.
+3. Tag met een korte omschrijving en push:
 
    ```bash
-   git tag v3.1.1 && git push origin v3.1.1
+   git tag -a v3.1.2 -m "Wat er veranderd is" && git push origin v3.1.2
    ```
 
-De GitHub Action (**Actions > Release**) controleert of de tag gelijk is aan de versie, bouwt `cookies.zip` zonder dev-bestanden en zet die bij de release. Binnen een paar uur zien sites de update; direct testen kan via **Dashboard > Updates > Opnieuw controleren**.
+   Meerdere regels? Zet elke wijziging op een eigen regel in de tagtekst (`git tag -a v3.1.2` zonder `-m` opent je editor).
 
-Mislukt de Action op *Check version*? Dan klopt een van de drie versienummers niet met de tag. Verwijder de tag, fix de versie en tag opnieuw.
+Dat is alles. De GitHub Action (**Actions > Release**):
+- zet het versienummer uit de tag in `treffendCookies.php` en `readme.txt`,
+- zet de tagtekst als changelog in `readme.txt` (dit ziet de klant bij *Details bekijken*),
+- commit dat als "Versie x.y.z" op `main`,
+- bouwt `cookies.zip` zonder dev-bestanden en zet die bij de release.
+
+Doe daarna even `git pull`, want de Action heeft een commit op `main` gezet.
+
+Sites zien de update binnen een paar uur. Direct testen kan via **Dashboard > Updates > Opnieuw controleren**.
 
 ### Wat niet in de zip komt
 
