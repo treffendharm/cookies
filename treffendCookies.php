@@ -207,6 +207,7 @@ require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-admin.
 require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-public.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-embeds.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-log.php';
+require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-scripts.php';
 // actions
 require_once plugin_dir_path(__FILE__) . 'includes/actions.php';
 
@@ -216,7 +217,7 @@ function init_treffend_cookies()
     Treffend_Cookies_Assets::init();
     Treffend_Cookies_Admin::init();
     Treffend_Cookies_Public::init();
-    Treffend_Cookies_Embeds::init();
+    Treffend_Cookies_Scripts::init();
     Treffend_Cookies_Log::init();
 }
 add_action('plugins_loaded', 'init_treffend_cookies');
@@ -266,6 +267,18 @@ function treffend_cookie_option_number($field_name, $fallback)
 }
 
 /**
+ * Is this page loaded by the cookie scan of an admin?
+ *
+ * @return bool
+ */
+function treffend_cookie_is_scan()
+{
+    return isset($_GET['treffend_cookie_scan'])
+        && current_user_can('manage_options')
+        && wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['treffend_cookie_scan'])), 'treffend_cookie_scan');
+}
+
+/**
  * Config for the front-end scripts, printed in the head.
  *
  * @return array
@@ -274,17 +287,28 @@ function treffend_cookie_js_config()
 {
     $months = treffend_cookie_option_number('treffend_cookie-consent_months', 12);
 
+    // Cookies found by the scan are removed too when their category is withdrawn
+    $cleanup = array(
+        'analytics' => array('_ga', '_gid', '_gat', '_hj', '_clck', '_clsk'),
+        'marketing' => array('_gcl', '_fbp', '_fbc', '_ttp', '_uet', '_pin_unauth', 'li_fat_id'),
+        'preferences' => array(),
+    );
+
+    foreach (Treffend_Cookies_Scripts::scanned_cookies() as $cookie) {
+        if ($cookie['type'] === 'cookie' && isset($cleanup[$cookie['category']])) {
+            $cleanup[$cookie['category']][] = rtrim($cookie['name'], '*');
+        }
+    }
+
     $config = array(
         // Raise the version to ask every visitor again
         'version' => treffend_cookie_option_number('treffend_cookie-consent_version', 1),
         'maxAge' => $months * (YEAR_IN_SECONDS / 12) * 1000,
         'logUrl' => Treffend_Cookies_Log::enabled() ? esc_url_raw(rest_url('treffend-cookies/v1/consent')) : '',
         // Cookie name prefixes removed when a category is withdrawn
-        'cleanup' => array(
-            'analytics' => array('_ga', '_gid', '_gat', '_hj', '_clck', '_clsk'),
-            'marketing' => array('_gcl', '_fbp', '_fbc', '_ttp', '_uet', '_pin_unauth', 'li_fat_id'),
-            'preferences' => array(),
-        ),
+        'cleanup' => array_map('array_values', array_map('array_unique', $cleanup)),
+        // Cookie scan from the settings page: everything accepted, nothing stored
+        'scan' => treffend_cookie_is_scan(),
     );
 
     return apply_filters('treffend_cookie_js_config', $config);

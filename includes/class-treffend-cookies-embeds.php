@@ -10,10 +10,7 @@
  */
 class Treffend_Cookies_Embeds
 {
-    public static function init()
-    {
-        add_action('template_redirect', [__CLASS__, 'start_buffer']);
-    }
+    // Runs inside the page buffer of Treffend_Cookies_Scripts
 
     /**
      * Services that can be blocked. Add your own with the filter.
@@ -61,22 +58,11 @@ class Treffend_Cookies_Embeds
         return $settings;
     }
 
-    public static function start_buffer()
-    {
-        if (is_admin() || is_feed() || is_embed() || wp_doing_ajax() || is_customize_preview()) {
-            return;
-        }
-
-        $settings = self::settings();
-
-        if ($settings['block'] || $settings['nocookie']) {
-            ob_start([__CLASS__, 'filter_html']);
-        }
-    }
-
     public static function filter_html($html)
     {
-        if (stripos($html, '<iframe') === false) {
+        $settings = self::settings();
+
+        if ((!$settings['block'] && !$settings['nocookie']) || stripos($html, '<iframe') === false) {
             return $html;
         }
 

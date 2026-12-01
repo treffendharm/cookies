@@ -1,108 +1,155 @@
 // Settings page: Instellingen > Cookies
+// Same layout as WordPress' Connectors screen: a white, rounded stage on the
+// dark admin background, a small header and a narrow column of item cards.
+
+body.treffend-cookies-page {
+    // Same dark frame as the WordPress admin screens built this way
+    --frame: #1e1e1e;
+
+    background: var(--frame);
+
+    #wpcontent {
+        padding-left: 0;
+    }
+
+    #wpbody-content {
+        padding-bottom: 0;
+
+        // Like core: other admin notices don't belong on this screen
+        > *:not(#treffend-cookies-settings):not(#screen-meta):not(.clear) {
+            display: none;
+        }
+    }
+
+    #wpfooter {
+        display: none;
+    }
+}
+
 .treffend-cookies-settings {
     --gap: 24px;
-    --content-width: 760px;
-    --muted: var(--wp-components-color-gray-700, #50575e);
-    --line: var(--wp-components-color-gray-300, #dcdcde);
-    --surface: var(--wp-components-color-background, #fff);
+    --text: #1e1e1e;
+    --muted: #757575;
+    --line: #ddd;
+    --line-light: #f0f0f0;
+    --surface: #fff;
+    --surface-muted: #f6f7f7;
+    --warning-bg: #fcf9e8;
+    --warning-text: #8a6100;
 
-    // Full width under the admin bar, like the block editor screens
-    margin-left: -20px;
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 12px;
+    margin: 0 8px 8px 0;
+    min-height: calc(100vh - var(--wp-admin--admin-bar--height, 32px) - 8px);
 
     .header {
-        background: var(--surface);
-        border-bottom: 1px solid var(--line);
-        position: sticky;
-        top: var(--wp-admin--admin-bar--height, 32px);
-        z-index: 10;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--gap);
+        padding: 16px var(--gap);
 
         h1 {
-            font-size: 23px;
-            font-weight: 500;
-            line-height: 1.3;
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.4;
             margin: 0;
             padding: 0;
         }
 
         p {
             color: var(--muted);
-            margin: 2px 0 0;
+            margin: 4px 0 0;
         }
     }
 
-    .header-inner {
-        max-width: var(--content-width);
-        margin: 0 auto;
-        padding: 16px var(--gap);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: var(--gap);
-    }
-
-    .tabs {
-        > .components-tab-panel__tabs {
-            background: var(--surface);
-            border-bottom: 1px solid var(--line);
-            justify-content: center;
-            flex-wrap: wrap;
-        }
+    .tabs > .components-tab-panel__tabs {
+        border-bottom: 1px solid var(--line-light);
+        padding: 0 12px;
+        flex-wrap: wrap;
     }
 
     .content {
-        max-width: var(--content-width);
+        max-width: 632px;
         margin: 0 auto;
         padding: var(--gap);
         display: flex;
         flex-direction: column;
-        gap: var(--gap);
+        gap: 12px;
 
         > .components-notice {
             margin: 0;
         }
     }
 
-    .intro {
-        color: var(--muted);
-        font-size: 14px;
-        margin: 0;
+    .item {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 20px;
     }
 
-    .settings-card {
-        .components-card__header {
-            align-items: flex-start;
-            gap: var(--gap);
+    .item-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+
+        .components-toggle-control {
+            flex-shrink: 0;
         }
     }
 
-    .card-title {
-        font-size: 15px;
-        font-weight: 600;
-        margin: 0;
+    .item-icon {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        border-radius: 8px;
+        background: var(--surface-muted);
+
+        svg {
+            fill: currentColor;
+        }
     }
 
-    .card-description {
-        color: var(--muted);
-        margin: 4px 0 0;
-        max-width: 56ch;
+    .item-text {
+        flex: 1;
+        min-width: 0;
+
+        h2 {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.4;
+            margin: 0;
+        }
+
+        p {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 2px 0 0;
+        }
     }
 
-    .fields {
+    .item-body {
         display: flex;
         flex-direction: column;
-        gap: var(--gap);
+        gap: 16px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line-light);
     }
 
     .row {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
     }
 
     .link {
         display: grid;
         grid-template-columns: 2fr 1fr;
-        gap: 16px;
+        gap: 12px;
         border: 0;
         margin: 0;
         padding: 0;
@@ -121,6 +168,91 @@
         font-size: 12px;
     }
 
+    .meta,
+    .empty {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .badge {
+        display: inline-block;
+        width: fit-content;
+        padding: 0 6px;
+        border-radius: 2px;
+        background: var(--warning-bg);
+        color: var(--warning-text);
+    }
+
+    .list {
+        margin: 0;
+        border: 1px solid var(--line-light);
+        border-radius: 8px;
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin: 0;
+            padding: 8px 12px;
+
+            + li {
+                border-top: 1px solid var(--line-light);
+            }
+
+            > div {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 2px;
+                min-width: 0;
+            }
+
+            code {
+                overflow-wrap: anywhere;
+            }
+
+            .components-select-control {
+                width: 150px;
+                flex-shrink: 0;
+            }
+        }
+    }
+
+    .scan-bar,
+    .search {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 12px;
+    }
+
+    .scan-bar {
+        align-items: center;
+    }
+
+    .search .components-base-control {
+        flex: 1;
+    }
+
+    .log {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+
+        th,
+        td {
+            text-align: left;
+            padding: 6px 8px;
+            border-bottom: 1px solid var(--line-light);
+        }
+
+        th {
+            font-weight: 600;
+        }
+    }
+
     .snackbar {
         position: fixed;
         bottom: var(--gap);
@@ -130,14 +262,31 @@
     }
 
     @media (max-width: 782px) {
-        margin-left: -10px;
-
-        .header {
-            top: 0;
-        }
+        border-radius: 0;
+        margin: 0;
 
         .link {
             grid-template-columns: 1fr;
         }
+
+        .list li {
+            flex-direction: column;
+            align-items: stretch;
+
+            .components-select-control {
+                width: auto;
+            }
+        }
     }
+}
+
+// Cookie scan: pages load out of sight
+.scan-frame {
+    position: fixed;
+    left: -10000px;
+    top: 0;
+    width: 1200px;
+    height: 800px;
+    border: 0;
+    visibility: hidden;
 }

@@ -32,6 +32,16 @@ defined('ABSPATH') || exit;
 
         config.consent = null;
 
+        // Cookie scan: everything granted, nothing stored
+        if (config.scan) {
+            for (var key in consent) {
+                consent[key] = 'granted';
+            }
+            config.consent = consent;
+            gtag('consent', 'default', consent);
+            return;
+        }
+
         try {
             var saved = localStorage.getItem('consentMode');
             var version = parseInt(localStorage.getItem('consentVersion') || '1', 10);

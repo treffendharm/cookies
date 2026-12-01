@@ -204,6 +204,39 @@
     }
     
     /**
+     * Run trackers the plugin held back (<script type="text/plain" data-cookie-category>)
+     * and tracking pixels (<img data-cookie-src>) once their category is granted.
+     */
+    function loadScripts(consentMode) {
+        if (!consentMode) return;
+        
+        document.querySelectorAll('script[type="text/plain"][data-cookie-category]').forEach(function(oldScript) {
+            if (consentMode[categoryStorage[oldScript.dataset.cookieCategory]] !== 'granted') return;
+            
+            const script = document.createElement('script');
+            Array.from(oldScript.attributes).forEach(function(attribute) {
+                if (attribute.name !== 'type' && attribute.name.indexOf('data-cookie-') !== 0) {
+                    script.setAttribute(attribute.name, attribute.value);
+                }
+            });
+            if (oldScript.dataset.cookieType) {
+                script.type = oldScript.dataset.cookieType;
+            }
+            // Keep the page order between scripts with a src
+            script.async = oldScript.hasAttribute('async');
+            script.textContent = oldScript.textContent;
+            script.setAttribute('data-cookie-ran', oldScript.dataset.cookieCategory);
+            oldScript.replaceWith(script);
+        });
+        
+        document.querySelectorAll('img[data-cookie-src]').forEach(function(img) {
+            if (consentMode[categoryStorage[img.dataset.cookieCategory]] !== 'granted') return;
+            img.src = img.dataset.cookieSrc;
+            img.removeAttribute('data-cookie-src');
+        });
+    }
+    
+    /**
      * Tell GTM and other scripts about the choice: event `treffend_consent`
      */
     function pushConsentEvent(consentMode, action) {
@@ -233,7 +266,8 @@
         
         // Code that already runs can't be stopped: reload when its category is withdrawn
         const mustReload = Object.keys(categoryStorage).some(function(category) {
-            return !consent[category] && document.querySelector('template[data-cookie-category="' + category + '"][data-cookie-loaded]');
+            return !consent[category] && currentConsent && currentConsent[categoryStorage[category]] === 'granted'
+                && document.querySelector('template[data-cookie-category="' + category + '"][data-cookie-loaded], [data-cookie-ran="' + category + '"]');
         });
         
         // Update Google Consent Mode V2
@@ -253,6 +287,7 @@
         // Load what is now allowed
         loadEmbeds(consentMode);
         loadCategoryCode(consentMode);
+        loadScripts(consentMode);
         pushConsentEvent(consentMode, 'update');
         logConsent(consent);
         
@@ -689,6 +724,7 @@
         if (hasConsent()) {
             loadEmbeds(currentConsent);
             loadCategoryCode(currentConsent);
+            loadScripts(currentConsent);
             pushConsentEvent(currentConsent, 'load');
             showConsentId();
         }

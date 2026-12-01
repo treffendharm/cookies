@@ -12,11 +12,13 @@ Vanaf versie 3.1.0 werkt de plugin zichzelf bij via GitHub Releases. Sites met e
 ## Toestemming en AVG
 
 - **Consent Mode v2**: alles staat op *denied* vóór de eerste tag (`wp_head` prioriteit 1); alleen noodzakelijke opslag is *granted*.
-- **Code per categorie** (tab Code): scripts voor Analytics, Marketing en Voorkeuren laden pas na toestemming. Gebruik dit voor alles wat geen Google-tag is (Meta Pixel, Hotjar, LinkedIn). Wordt een categorie ingetrokken terwijl die code al draait, dan herlaadt de pagina.
+- **Eén codeveld** (tab Scripts en cookies): plak al je scripts op één plek. Bekende trackers (Meta Pixel, TikTok, LinkedIn, Pinterest, Bing, Snapchat, X, HubSpot, Leadinfo, Hotjar, Clarity, Matomo) houdt de plugin vanzelf tegen tot er toestemming is, ook als ze uit het thema of een andere plugin komen (`type="text/plain"` + `data-cookie-category`). Google-tags lopen via Consent Mode, of worden ook tegengehouden met *Google-tags ook tegenhouden*. Per gevonden script is de categorie aan te passen; onbekende externe scripts worden getoond maar niet geblokkeerd tot je een categorie kiest. Lijst uitbreiden: `includes/known.php` of filter `treffend_cookie_known`. Nooit blokkeren: `data-cookie-allow`.
+- **Cookie-scan**: knop in de instellingen laadt een paar pagina's met alles geaccepteerd en deelt de gevonden cookies in (bekende lijst; onbekend = zelf kiezen). `[treffend_cookie_tabel]` toont ze per categorie op je cookiebeleid-pagina. Intrekken ruimt ook de gescande cookies op.
+- **Code per categorie** (Geavanceerd): voor scripts die de plugin niet herkent. Wordt een categorie ingetrokken terwijl code al draait, dan herlaadt de pagina.
 - **GTM**: bij elke pagina met toestemming en bij elke wijziging komt er een dataLayer-event `treffend_consent` met `consent_action` (`load`/`update`) en `consent_analytics`, `consent_marketing`, `consent_preferences` (`granted`/`denied`).
 - **Verlopen** (tab Toestemming): na 12 maanden vraagt de banner opnieuw. Verhoog de *consentversie* als je nieuwe tools toevoegt, dan kiest iedereen opnieuw.
 - **Intrekken** ruimt first-party cookies van die categorie op (`_ga`, `_gcl`, `_fbp`, `_hj` enz.). Aanvullen kan met de filter `treffend_cookie_js_config`.
-- **Consent-log** (standaard aan): per keuze een SHA-256-hash van een willekeurig toestemmings-ID, de keuze, de versie en het tijdstip. Geen IP of user agent. Na 24 maanden automatisch weg. Bekijken en zoeken op ID onder **Instellingen > Cookie-log**; de bezoeker ziet zijn ID in de cookie-instellingen.
+- **Consent-log** (standaard aan): per keuze een SHA-256-hash van een willekeurig toestemmings-ID, de keuze, de versie en het tijdstip. Geen IP of user agent. Na 24 maanden automatisch weg. Bekijken en zoeken op ID onder **Instellingen > Cookies > Toestemming**; de bezoeker ziet zijn ID in de cookie-instellingen.
 - **Link naar instellingen**: `[treffend_cookie_settings_link]`, `treffend_cookie_settings_link()`, een menulink naar `#cookie-settings` of een element met `data-cookie-settings`.
 
 ## Embeds blokkeren

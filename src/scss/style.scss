@@ -534,3 +534,20 @@
 iframe[data-cookie-src] {
     display: none !important;
 }
+
+// [treffend_cookie_tabel]: cookies per category on the cookie policy page
+.cookie-tables {
+    .cookie-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 2em;
+
+        th,
+        td {
+            text-align: left;
+            vertical-align: top;
+            padding: 0.5em;
+            border-bottom: 1px solid var(--cookie-line);
+        }
+    }
+}

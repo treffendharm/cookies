@@ -8,7 +8,7 @@
  * - no IP address, user agent or other personal data,
  * - rows older than the retention period are removed daily.
  *
- * A visitor can find their ID in the cookie settings; the admin page looks it up.
+ * A visitor can find their ID in the cookie settings; the settings page looks it up.
  */
 class Treffend_Cookies_Log
 {
@@ -20,7 +20,6 @@ class Treffend_Cookies_Log
         add_action('init', [__CLASS__, 'maybe_install']);
         add_action('rest_api_init', [__CLASS__, 'register_route']);
         add_action(self::CRON, [__CLASS__, 'cleanup']);
-        add_action('admin_menu', [__CLASS__, 'admin_page'], 20);
     }
 
     public static function table()
@@ -75,6 +74,16 @@ class Treffend_Cookies_Log
 
     public static function register_route()
     {
+        register_rest_route('treffend-cookies/v1', '/log', array(
+            'methods' => 'GET',
+            'callback' => function ($request) {
+                return rest_ensure_response(self::overview(sanitize_text_field((string) $request['search'])));
+            },
+            'permission_callback' => function () {
+                return current_user_can('manage_options');
+            },
+        ));
+
         register_rest_route('treffend-cookies/v1', '/consent', array(
             'methods' => 'POST',
             'callback' => [__CLASS__, 'store'],
@@ -134,81 +143,35 @@ class Treffend_Cookies_Log
         ));
     }
 
-    public static function admin_page()
-    {
-        add_submenu_page('options-general.php', 'Cookie-log', 'Cookie-log', 'manage_options', 'cookie-log', [__CLASS__, 'render_admin_page']);
-    }
-
-    public static function render_admin_page()
+    /**
+     * Totals and the latest rows (or the rows of one consent ID), for the settings page.
+     */
+    public static function overview($search = '')
     {
         global $wpdb;
 
         $table = self::table();
-        $search = isset($_GET['consent_id']) ? sanitize_text_field(wp_unslash($_GET['consent_id'])) : '';
 
         if ($search !== '') {
-            $rows = $wpdb->get_results($wpdb->prepare("SELECT * FROM {$table} WHERE consent_hash = %s ORDER BY created DESC", self::hash($search)));
+            $rows = $wpdb->get_results($wpdb->prepare("SELECT * FROM {$table} WHERE consent_hash = %s ORDER BY created DESC", self::hash($search)), ARRAY_A);
         } else {
-            $rows = $wpdb->get_results("SELECT * FROM {$table} ORDER BY created DESC LIMIT 50");
+            $rows = $wpdb->get_results("SELECT * FROM {$table} ORDER BY created DESC LIMIT 25", ARRAY_A);
         }
 
-        $totals = $wpdb->get_row("SELECT COUNT(*) AS total, SUM(analytics) AS analytics, SUM(marketing) AS marketing, SUM(preferences) AS preferences FROM {$table}");
-        $yes_no = function ($value) {
-            return $value ? 'Ja' : 'Nee';
-        };
-?>
-        <div class="wrap">
-            <h1>Cookie-log</h1>
-            <p>
-                Bewijs van toestemming. Per keuze staat er een gehasht toestemmings-ID, de keuze, de consentversie en het tijdstip (UTC). Geen IP-adres of andere persoonsgegevens.
-                Regels ouder dan <?= esc_html(self::months()); ?> maanden worden automatisch verwijderd.
-                <?php if (!self::enabled()) : ?><strong>Loggen staat uit</strong> (Cookie Options &gt; Toestemming).<?php endif; ?>
-            </p>
+        $totals = $wpdb->get_row("SELECT COUNT(*) AS total, SUM(analytics) AS analytics, SUM(marketing) AS marketing, SUM(preferences) AS preferences FROM {$table}", ARRAY_A);
 
-            <?php if ($totals && $totals->total) : ?>
-                <p>
-                    <?= esc_html($totals->total); ?> keuzes.
-                    Analytics: <?= esc_html($totals->analytics); ?>,
-                    marketing: <?= esc_html($totals->marketing); ?>,
-                    voorkeuren: <?= esc_html($totals->preferences); ?>.
-                </p>
-            <?php endif; ?>
-
-            <form method="get">
-                <input type="hidden" name="page" value="cookie-log">
-                <label for="consent-id">Zoek op toestemmings-ID (de bezoeker vindt dit in de cookie-instellingen)</label><br>
-                <input type="text" id="consent-id" name="consent_id" value="<?= esc_attr($search); ?>" class="regular-text">
-                <?php submit_button('Zoeken', 'secondary', '', false); ?>
-            </form>
-
-            <table class="widefat striped" style="margin-top: 1em">
-                <thead>
-                    <tr>
-                        <th>Tijdstip (UTC)</th>
-                        <th>Analytics</th>
-                        <th>Marketing</th>
-                        <th>Voorkeuren</th>
-                        <th>Versie</th>
-                        <th>ID-hash</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (!$rows) : ?>
-                        <tr><td colspan="6">Niets gevonden.</td></tr>
-                    <?php endif; ?>
-                    <?php foreach ($rows as $row) : ?>
-                        <tr>
-                            <td><?= esc_html($row->created); ?></td>
-                            <td><?= esc_html($yes_no($row->analytics)); ?></td>
-                            <td><?= esc_html($yes_no($row->marketing)); ?></td>
-                            <td><?= esc_html($yes_no($row->preferences)); ?></td>
-                            <td><?= esc_html($row->version); ?></td>
-                            <td><code><?= esc_html(substr($row->consent_hash, 0, 12)); ?>…</code></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-<?php
+        return array(
+            'totals' => array_map('intval', (array) $totals),
+            'rows' => array_map(function ($row) {
+                return array(
+                    'created' => mysql2date('j M Y, H:i', get_date_from_gmt($row['created'])),
+                    'analytics' => (bool) $row['analytics'],
+                    'marketing' => (bool) $row['marketing'],
+                    'preferences' => (bool) $row['preferences'],
+                    'version' => (int) $row['version'],
+                    'hash' => substr($row['consent_hash'], 0, 10),
+                );
+            }, (array) $rows),
+        );
     }
 }
