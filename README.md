@@ -21,6 +21,23 @@ Vanaf versie 3.1.0 werkt de plugin zichzelf bij via GitHub Releases. Sites met e
 - **Consent-log** (standaard aan): per keuze een SHA-256-hash van een willekeurig toestemmings-ID, de keuze, de versie en het tijdstip. Geen IP of user agent. Na 24 maanden automatisch weg. Bekijken en zoeken op ID onder **Instellingen > Cookies > Toestemming**; de bezoeker ziet zijn ID in de cookie-instellingen.
 - **Link naar instellingen**: `[treffend_cookie_settings_link]`, `treffend_cookie_settings_link()`, een menulink naar `#cookie-settings` of een element met `data-cookie-settings`.
 
+## Zo zet je een standaard site goed neer
+
+1. Installeer de plugin en open **Instellingen > Cookies**. De tab *Overzicht* laat zien wat nog ontbreekt.
+2. **Banner**: vul de links naar privacyverklaring en cookiebeleid in. Pas de tekst aan als de site meer doet dan analytics en marketing.
+3. **Scripts en cookies**: plak de Google Tag Manager-code (of losse scripts) in *Je code*. Laat *Trackers automatisch tegenhouden* aan.
+4. **Embeds**: staan er YouTube-, Vimeo- of Maps-embeds op de site, zet blokkeren aan.
+5. Klik **Scan de site** en kies een categorie voor cookies die niet herkend zijn.
+6. Zet `[treffend_cookie_tabel]` op de cookiebeleid-pagina.
+7. Nieuwe tool toegevoegd? Scan opnieuw en verhoog de consentversie (*Toestemming*).
+
+### Google Tag Manager
+
+- **De plugin is de enige bron van Consent Mode.** Zet in GTM géén consent-default-tag of CMP-template (Cookiebot, CookieYes, enz.): twee bronnen kunnen elkaar overschrijven. De scan waarschuwt als er meer dan één `consent default` is.
+- Google-tags (GA4, Google Ads, Floodlight) volgen Consent Mode vanzelf.
+- Bekende trackers die GTM toevoegt (Meta Pixel, TikTok, LinkedIn, Hotjar, enz.) houdt de plugin in de browser tegen tot er toestemming is, ook als ze in een Custom HTML-tag of template zitten.
+- Voor andere tags: zet in GTM bij de tag *Toestemmingsinstellingen > Extra toestemming vereist* op `ad_storage` (marketing) of `analytics_storage` (analytics), of laat de tag afgaan op het custom event `treffend_consent` met een voorwaarde op `consent_marketing` / `consent_analytics` = `granted`.
+
 ## Embeds blokkeren
 
 Optioneel, standaard uit: **Instellingen > Cookies > Embeds**. Iframes van YouTube, Vimeo en Google Maps laden dan pas na toestemming. Tot die tijd staat er een melding met de knop *Accepteren en laden*; die zet alleen de categorie van die dienst aan (standaard Marketing, per dienst instelbaar).

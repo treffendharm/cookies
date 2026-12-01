@@ -18,6 +18,8 @@ import {
 } from '@wordpress/components';
 import {
     Icon,
+    check,
+    warning as warningIcon,
     brush,
     calendar,
     category,
@@ -173,7 +175,7 @@ function Detected({ values, setValue, detected }) {
 /**
  * Load one page in a hidden iframe and collect its cookies and storage keys
  */
-function scanPage(url, cookies, storage, storageBefore) {
+function scanPage(url, cookies, storage, storageBefore, found) {
     return new Promise((resolve) => {
         const frame = document.createElement('iframe');
         let done = false;
@@ -189,6 +191,9 @@ function scanPage(url, cookies, storage, storageBefore) {
                 Object.keys(frame.contentWindow.localStorage).forEach((key) => {
                     if (!storageBefore.includes(key)) storage.add(key);
                 });
+                // More than one Consent Mode default: something else (e.g. GTM) sets consent too
+                const defaults = (frame.contentWindow.dataLayer || []).filter((item) => item && item[0] === 'consent' && item[1] === 'default');
+                found.consentDefaults = Math.max(found.consentDefaults, defaults.length);
             } catch (e) {}
             frame.remove();
             resolve();
@@ -218,19 +223,21 @@ function Scan({ values, setValue, setDetected, notify }) {
             const cookies = new Set();
             const storage = new Set();
             const storageBefore = Object.keys(window.localStorage);
+            const found = { consentDefaults: 0 };
 
             for (let i = 0; i < urls.length; i++) {
                 setProgress({ page: i + 1, total: urls.length });
-                await scanPage(urls[i], cookies, storage, storageBefore);
+                await scanPage(urls[i], cookies, storage, storageBefore, found);
             }
 
             const response = await apiFetch({
                 path: '/treffend-cookies/v1/scan',
                 method: 'POST',
-                data: { cookies: [...cookies], storage: [...storage, 'consentMode', 'consentTimestamp', 'consentVersion', 'consentId'], pages: urls.length },
+                data: { cookies: [...cookies], storage: [...storage, 'consentMode', 'consentTimestamp', 'consentVersion', 'consentId'], pages: urls.length, consentDefaults: found.consentDefaults },
             });
 
             setScan(response.scan);
+            settings.scan = response.scan;
             setDetected(response.detected);
             notify({ status: 'success', text: 'Scan klaar: ' + response.scan.items.length + ' cookies gevonden.' });
         } catch (error) {
@@ -367,13 +374,53 @@ function Log() {
 }
 
 /**
+ * Checklist for a standard site: what is done, what still needs attention
+ */
+function Status({ values, detected, embedsFound }) {
+    const scan = settings.scan;
+    const unknownCookies = scan ? scan.items.filter((item) => !item.known && !(values.cookie_categories || {})[item.name]).length : 0;
+    const unknownScripts = detected.filter((item) => item.unknown && !(values.script_categories || {})[item.key]).length;
+    const hasGtm = detected.some((item) => item.key === 'google-tag-manager');
+
+    const checks = [
+        [!!values.privacy_link.url, 'Link naar de privacyverklaring staat in de banner.', 'Vul de link naar de privacyverklaring in (Banner).'],
+        [!!values.cookie_policy_link.url, 'Link naar het cookiebeleid staat in de banner.', 'Vul de link naar het cookiebeleid in (Banner) en zet daar [treffend_cookie_tabel] op.'],
+        [!!values.scripts_block, 'Bekende trackers worden tegengehouden tot er toestemming is.', 'Zet "Trackers automatisch tegenhouden" aan (Scripts en cookies).'],
+        [!!scan, scan ? 'Cookie-scan gedaan op ' + scan.date + '.' : '', 'Doe een cookie-scan (Scripts en cookies), ook na het toevoegen van nieuwe tools.'],
+        [!unknownCookies, 'Alle gevonden cookies hebben een categorie.', unknownCookies + ' cookie(s) niet herkend: kies een categorie (Scripts en cookies).'],
+        [!unknownScripts, 'Alle externe scripts zijn ingedeeld.', unknownScripts + ' extern(e) script(s) niet herkend: kies een categorie of laat "Niet blokkeren" staan als het geen tracker is.'],
+        [!embedsFound.length || !!values.embeds_block, embedsFound.length ? 'Video\'s en kaarten laden pas na toestemming.' : 'Geen video\'s of kaarten gevonden.', 'Er staan video\'s of kaarten op de site: zet blokkeren aan (Embeds).'],
+        [!!values.log, 'Toestemming wordt gelogd als bewijs.', 'Zet "Toestemming loggen" aan (Toestemming).'],
+        [!scan || scan.consentDefaults <= 1, 'Consent Mode wordt alleen door deze plugin ingesteld.', 'Consent Mode wordt ook ergens anders ingesteld, bijvoorbeeld in GTM. Haal dat daar weg: twee bronnen kunnen elkaar overschrijven.'],
+    ];
+
+    return (
+        <>
+            <ul className="status">
+                {checks.map(([ok, good, todo], index) => (
+                    <li key={index} className={ok ? 'is-ok' : 'is-todo'}>
+                        <Icon icon={ok ? check : warningIcon} />
+                        <span>{ok ? good : todo}</span>
+                    </li>
+                ))}
+            </ul>
+            {hasGtm && (
+                <Notice status="info" isDismissible={false}>
+                    Google Tag Manager gevonden. Google-tags daarin volgen Consent Mode vanzelf, en bekende trackers (zoals Meta Pixel) houdt de plugin ook binnen GTM tegen. Geef andere tags in GTM bij "Toestemmingsinstellingen" extra toestemming (ad_storage of analytics_storage), of laat ze afgaan op het event treffend_consent.
+                </Notice>
+            )}
+        </>
+    );
+}
+
+/**
  * One item card, like a connector: icon, title, description, action on the right.
  * With a toggle, the card opens when it is on; otherwise with "Aanpassen".
  */
 function ItemCard({ card, values, setValue, extra }) {
     const [isOpen, setIsOpen] = useState(!!card.open);
     const hasToggle = !!card.toggle;
-    const isOn = hasToggle ? !!values[card.toggle.name] : isOpen;
+    const isOn = card.static || (hasToggle ? !!values[card.toggle.name] : isOpen);
     const hasBody = card.fields.some((field) => field.type !== 'map') || card.component;
 
     return (
@@ -386,7 +433,7 @@ function ItemCard({ card, values, setValue, extra }) {
                     <h2>{card.title}</h2>
                     {card.description && <p>{card.description}</p>}
                 </div>
-                {hasToggle ? (
+                {card.static ? null : hasToggle ? (
                     <ToggleControl __nextHasNoMarginBottom label={<span className="screen-reader-text">{card.toggle.label}</span>} checked={isOn} onChange={(value) => setValue(card.toggle.name, value)} />
                 ) : (
                     <Button variant="secondary" size="compact" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
@@ -455,6 +502,7 @@ function SettingsPage() {
         if (component === 'detected') return <Detected values={values} setValue={setValue} detected={detected} />;
         if (component === 'scan') return <Scan values={values} setValue={setValue} setDetected={setDetected} notify={setMessage} />;
         if (component === 'log') return <Log />;
+        if (component === 'status') return <Status values={values} detected={detected} embedsFound={settings.embedsFound} />;
         return null;
     };
 

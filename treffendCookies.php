@@ -307,6 +307,8 @@ function treffend_cookie_js_config()
         'logUrl' => Treffend_Cookies_Log::enabled() ? esc_url_raw(rest_url('treffend-cookies/v1/consent')) : '',
         // Cookie name prefixes removed when a category is withdrawn
         'cleanup' => array_map('array_values', array_map('array_unique', $cleanup)),
+        // Script URLs that tags may add in the browser (GTM), blocked until consent
+        'block' => Treffend_Cookies_Scripts::js_patterns(),
         // Cookie scan from the settings page: everything accepted, nothing stored
         'scan' => treffend_cookie_is_scan(),
     );

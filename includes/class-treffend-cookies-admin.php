@@ -62,6 +62,7 @@ class Treffend_Cookies_Admin
             'values' => self::values(),
             'categories' => self::CATEGORIES,
             'detected' => Treffend_Cookies_Scripts::detected(),
+            'embedsFound' => Treffend_Cookies_Scripts::detected_embeds(),
             'scan' => get_option('treffend_cookie_scan', null),
             'canEditCode' => current_user_can('unfiltered_html'),
             'version' => TREFFENDCOOKIE_PLUGIN_VERSION,
@@ -90,6 +91,20 @@ class Treffend_Cookies_Admin
         }
 
         $sections = array(
+            array(
+                'name' => 'overview',
+                'title' => 'Overzicht',
+                'cards' => array(
+                    array(
+                        'title' => 'Status',
+                        'description' => 'Wat er nog moet gebeuren voor een site die netjes aan de cookieregels voldoet.',
+                        'icon' => 'shield',
+                        'static' => true,
+                        'component' => 'status',
+                        'fields' => array(),
+                    ),
+                ),
+            ),
             array(
                 'name' => 'banner',
                 'title' => 'Banner',
@@ -474,6 +489,7 @@ class Treffend_Cookies_Admin
             'time' => time(),
             'date' => wp_date('j F Y, H:i'),
             'pages' => absint($request['pages']),
+            'consentDefaults' => absint($request['consentDefaults']),
             'items' => $items,
         );
 

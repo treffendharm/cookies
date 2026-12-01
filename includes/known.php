@@ -13,6 +13,13 @@ defined('ABSPATH') || exit;
 
 return array(
     'scripts' => array(
+        'google-tag-manager' => array(
+            'label' => 'Google Tag Manager',
+            'category' => 'necessary',
+            'never' => true,
+            'src' => '#googletagmanager\.com/gtm\.js#i',
+            'inline' => '#googletagmanager\.com/gtm\.js#',
+        ),
         'google-analytics' => array(
             'label' => 'Google Analytics',
             'category' => 'analytics',

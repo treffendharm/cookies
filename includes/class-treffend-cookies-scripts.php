@@ -17,6 +17,17 @@ class Treffend_Cookies_Scripts
 
     private static $found = array();
     private static $domains = array();
+    private static $embeds = array();
+
+    /**
+     * Remember something found on this page (used by the embeds filter).
+     */
+    public static function note($type, $key)
+    {
+        if ($type === 'embeds') {
+            self::$embeds[$key] = true;
+        }
+    }
 
     public static function init()
     {
@@ -108,6 +119,13 @@ class Treffend_Cookies_Scripts
     public static function block_category($id)
     {
         $script = self::known()['scripts'][$id];
+
+        // Google Tag Manager runs Consent Mode itself: never block the container
+        if (!empty($script['never'])) {
+            $category = self::category_for($id, 'necessary');
+            return $category === 'necessary' ? null : $category;
+        }
+
         $strict = (bool) treffend_cookie_field('treffend_cookie-google_strict', '0');
         $default = !empty($script['consentMode']) && !$strict ? 'necessary' : $script['category'];
         $category = self::category_for($id, $default);
@@ -181,16 +199,16 @@ class Treffend_Cookies_Scripts
      */
     public static function save_detected()
     {
-        if (!self::$found && !self::$domains) {
+        if (!self::$found && !self::$domains && !self::$embeds) {
             return;
         }
 
         $detected = get_option(self::DETECTED, array());
-        $detected = wp_parse_args(is_array($detected) ? $detected : array(), array('scripts' => array(), 'domains' => array()));
+        $detected = wp_parse_args(is_array($detected) ? $detected : array(), array('scripts' => array(), 'domains' => array(), 'embeds' => array()));
         $now = time();
         $changed = false;
 
-        foreach (array('scripts' => self::$found, 'domains' => self::$domains) as $type => $items) {
+        foreach (array('scripts' => self::$found, 'domains' => self::$domains, 'embeds' => self::$embeds) as $type => $items) {
             foreach (array_keys($items) as $key) {
                 if (!isset($detected[$type][$key]) || $detected[$type][$key] < $now - DAY_IN_SECONDS) {
                     $detected[$type][$key] = $now;
@@ -204,7 +222,37 @@ class Treffend_Cookies_Scripts
             update_option(self::DETECTED, $detected, false);
         }
 
-        self::$found = self::$domains = array();
+        self::$found = self::$domains = self::$embeds = array();
+    }
+
+    /**
+     * Patterns for scripts that tags (e.g. from Google Tag Manager) add in the browser.
+     * The head script checks every new <script src> against these.
+     */
+    public static function js_patterns()
+    {
+        if (!self::enabled()) {
+            return array();
+        }
+
+        $patterns = array();
+
+        foreach (self::known()['scripts'] as $id => $script) {
+            $category = self::block_category($id);
+            if ($category) {
+                // PHP '#...#i' to a JS RegExp source
+                $patterns[] = array(substr($script['src'], 1, -2), $category);
+            }
+        }
+
+        $overrides = treffend_cookie_field('treffend_cookie-script_categories', array());
+        foreach (is_array($overrides) ? $overrides : array() as $key => $category) {
+            if (strpos($key, 'domain:') === 0 && $category !== 'necessary') {
+                $patterns[] = array('//' . preg_quote(substr($key, 7), '/') . '/', $category);
+            }
+        }
+
+        return $patterns;
     }
 
     /**
@@ -224,7 +272,7 @@ class Treffend_Cookies_Scripts
                 'key' => $id,
                 'label' => $known[$id]['label'],
                 'category' => $known[$id]['category'],
-                'consentMode' => !empty($known[$id]['consentMode']),
+                'consentMode' => !empty($known[$id]['consentMode']) || !empty($known[$id]['never']),
                 'seen' => $time,
             );
         }
@@ -240,6 +288,16 @@ class Treffend_Cookies_Scripts
         }
 
         return $list;
+    }
+
+    /**
+     * Embed services (youtube, vimeo, maps) seen on the site.
+     */
+    public static function detected_embeds()
+    {
+        $detected = get_option(self::DETECTED, array());
+
+        return isset($detected['embeds']) ? array_keys($detected['embeds']) : array();
     }
 
     /**

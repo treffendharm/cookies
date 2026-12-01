@@ -6,5 +6,5 @@
 		'wp-element',
 		'wp-primitives'
 	),
-	'version' => '0ce8007a6a2becbab4a4'
+	'version' => 'e25fc154764d1f3acca8'
 );

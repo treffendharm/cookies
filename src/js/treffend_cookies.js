@@ -280,6 +280,7 @@
         setStored('consentTimestamp', Date.now().toString());
         setStored('consentVersion', String(config.version));
         currentConsent = consentMode;
+        config.consent = consentMode;
         
         // Withdrawn categories: remove their cookies
         cleanupCookies(consent);

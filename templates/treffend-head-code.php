@@ -55,11 +55,66 @@ defined('ABSPATH') || exit;
         } catch (e) {}
 
         gtag('consent', 'default', consent);
+        // No ad click identifiers in Google requests while ad_storage is denied
+        gtag('set', 'ads_data_redaction', true);
 
         if (userId !== null) {
             window.dataLayer.push({
                 'user_id': userId
             });
         }
+    })(window.treffendCookies);
+
+    // Tags can add scripts later in the browser, e.g. a Meta Pixel from Google Tag Manager.
+    // Every new <script> whose src matches a known tracker gets type="text/plain" until
+    // its category is granted; the plugin JS runs it after consent.
+    (function(config) {
+        var keys = { analytics: 'analytics_storage', marketing: 'ad_storage', preferences: 'personalization_storage' };
+        var patterns = (config.block || []).map(function(item) {
+            return [new RegExp(item[0], 'i'), item[1]];
+        });
+
+        if (!patterns.length || config.scan) return;
+
+        function hold(script, src) {
+            for (var i = 0; i < patterns.length; i++) {
+                var category = patterns[i][1];
+                if (patterns[i][0].test(src) && !(config.consent && config.consent[keys[category]] === 'granted')) {
+                    script.type = 'text/plain';
+                    script.setAttribute('data-cookie-category', category);
+                    return;
+                }
+            }
+        }
+
+        var srcProperty = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, 'src');
+        var createElement = document.createElement;
+
+        document.createElement = function(tagName) {
+            var element = createElement.apply(document, arguments);
+
+            if (String(tagName).toLowerCase() === 'script') {
+                Object.defineProperty(element, 'src', {
+                    get: function() {
+                        return srcProperty.get.call(this);
+                    },
+                    set: function(value) {
+                        hold(this, String(value));
+                        srcProperty.set.call(this, value);
+                    },
+                    configurable: true
+                });
+
+                var setAttribute = element.setAttribute;
+                element.setAttribute = function(name, value) {
+                    if (String(name).toLowerCase() === 'src') {
+                        hold(this, String(value));
+                    }
+                    return setAttribute.apply(this, arguments);
+                };
+            }
+
+            return element;
+        };
     })(window.treffendCookies);
 </script>

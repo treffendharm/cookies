@@ -60,9 +60,7 @@ class Treffend_Cookies_Embeds
 
     public static function filter_html($html)
     {
-        $settings = self::settings();
-
-        if ((!$settings['block'] && !$settings['nocookie']) || stripos($html, '<iframe') === false) {
+        if (stripos($html, '<iframe') === false) {
             return $html;
         }
 
@@ -90,6 +88,9 @@ class Treffend_Cookies_Embeds
         if (!$service) {
             return $tag;
         }
+
+        // For the status on the settings page, also when blocking is off
+        Treffend_Cookies_Scripts::note('embeds', $service);
 
         $settings = self::settings();
 
