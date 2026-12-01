@@ -36,13 +36,13 @@ $marketing_category = get_field('treffend_cookie-category_marketing', 'option');
 $preferences_category = get_field('treffend_cookie-category_preferences', 'option');
 
 // Set defaults if not configured
-$analytics_title = $analytics_category['title'] ?? 'Analytics';
+$analytics_title = treffend_cookie_category_title('analytics');
 $analytics_desc = $analytics_category['description'] ?? 'Deze cookies helpen ons te begrijpen hoe bezoekers onze website gebruiken door informatie te verzamelen en te rapporteren.';
 
-$marketing_title = $marketing_category['title'] ?? 'Marketing';
+$marketing_title = treffend_cookie_category_title('marketing');
 $marketing_desc = $marketing_category['description'] ?? 'Deze cookies worden gebruikt om advertenties te tonen die relevant zijn voor u en uw interesses.';
 
-$preferences_title = $preferences_category['title'] ?? 'Voorkeuren';
+$preferences_title = treffend_cookie_category_title('preferences');
 $preferences_desc = $preferences_category['description'] ?? 'Deze cookies onthouden uw voorkeuren en instellingen om uw ervaring te personaliseren.';
 
 ?>

@@ -9,6 +9,15 @@ WordPress-plugin voor een cookiebanner met Google Consent Mode v2. Instellingen 
 
 Vanaf versie 3.1.0 werkt de plugin zichzelf bij via GitHub Releases. Sites met een oudere versie moeten **eenmalig handmatig** naar 3.1.0 (of nieuwer) worden geüpdatet: upload de zip en kies *Vervang huidige door geüploade*. Daarna komen updates vanzelf binnen bij **Dashboard > Updates**, net als bij andere plugins (inclusief automatische updates als je die aanzet).
 
+## Embeds blokkeren
+
+Optioneel, standaard uit: **Cookie Options > Embeds**. Iframes van YouTube, Vimeo en Google Maps laden dan pas na toestemming. Tot die tijd staat er een melding met de knop *Accepteren en laden*; die zet alleen de categorie van die dienst aan (standaard Marketing, per dienst instelbaar).
+
+- Werkt op de hele pagina-output (content, blocks, ACF-velden, thema).
+- Een iframe nooit blokkeren: geef hem `data-cookie-allow`.
+- Eigen diensten toevoegen: filter `treffend_cookie_embed_services`.
+- Optie *youtube-nocookie.com* zet YouTube-embeds om naar het privacyvriendelijkere domein.
+
 ## Een update uitbrengen
 
 1. Pas de code aan. Gewijzigde JS of SCSS? Draai eerst `npm run build` en commit `dist/` en `style.css` mee.
