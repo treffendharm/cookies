@@ -1,0 +1,14 @@
+.git
+.github
+.gitignore
+.gitattributes
+.distignore
+.env
+.env.example
+.DS_Store
+node_modules
+src
+build
+package.json
+package-lock.json
+README.md
