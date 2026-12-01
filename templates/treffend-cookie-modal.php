@@ -16,7 +16,7 @@
  *
  * @see https://trefdev.nl/treffendcookies/docs/templating/ TO DO: add docs
  * @package TreffendCookiess\Templates
- * @version 1.0.1
+ * @version 1.1.0
  */
 defined('ABSPATH') || exit;
 
@@ -157,6 +157,11 @@ $preferences_desc = $preferences_category['description'] ?? 'Deze cookies onthou
                     </p>
                 </div>
             </div>
+
+            <!-- Filled by JS when consent is logged: the visitor's proof of consent -->
+            <p class="cookie-modal__consent-id" id="cookie-consent-id" hidden>
+                Je toestemmings-ID: <code></code>
+            </p>
         </div>
         
         <div class="cookie-modal__footer">

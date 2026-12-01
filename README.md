@@ -9,6 +9,16 @@ WordPress-plugin voor een cookiebanner met Google Consent Mode v2. Instellingen 
 
 Vanaf versie 3.1.0 werkt de plugin zichzelf bij via GitHub Releases. Sites met een oudere versie moeten **eenmalig handmatig** naar 3.1.0 (of nieuwer) worden geüpdatet: upload de zip en kies *Vervang huidige door geüploade*. Daarna komen updates vanzelf binnen bij **Dashboard > Updates**, net als bij andere plugins (inclusief automatische updates als je die aanzet).
 
+## Toestemming en AVG
+
+- **Consent Mode v2**: alles staat op *denied* vóór de eerste tag (`wp_head` prioriteit 1); alleen noodzakelijke opslag is *granted*.
+- **Code per categorie** (tab Code): scripts voor Analytics, Marketing en Voorkeuren laden pas na toestemming. Gebruik dit voor alles wat geen Google-tag is (Meta Pixel, Hotjar, LinkedIn). Wordt een categorie ingetrokken terwijl die code al draait, dan herlaadt de pagina.
+- **GTM**: bij elke pagina met toestemming en bij elke wijziging komt er een dataLayer-event `treffend_consent` met `consent_action` (`load`/`update`) en `consent_analytics`, `consent_marketing`, `consent_preferences` (`granted`/`denied`).
+- **Verlopen** (tab Toestemming): na 12 maanden vraagt de banner opnieuw. Verhoog de *consentversie* als je nieuwe tools toevoegt, dan kiest iedereen opnieuw.
+- **Intrekken** ruimt first-party cookies van die categorie op (`_ga`, `_gcl`, `_fbp`, `_hj` enz.). Aanvullen kan met de filter `treffend_cookie_js_config`.
+- **Consent-log** (standaard aan): per keuze een SHA-256-hash van een willekeurig toestemmings-ID, de keuze, de versie en het tijdstip. Geen IP of user agent. Na 24 maanden automatisch weg. Bekijken en zoeken op ID onder **Instellingen > Cookie-log**; de bezoeker ziet zijn ID in de cookie-instellingen.
+- **Link naar instellingen**: `[treffend_cookie_settings_link]`, `treffend_cookie_settings_link()`, een menulink naar `#cookie-settings` of een element met `data-cookie-settings`.
+
 ## Embeds blokkeren
 
 Optioneel, standaard uit: **Cookie Options > Embeds**. Iframes van YouTube, Vimeo en Google Maps laden dan pas na toestemming. Tot die tijd staat er een melding met de knop *Accepteren en laden*; die zet alleen de categorie van die dienst aan (standaard Marketing, per dienst instelbaar).

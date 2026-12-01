@@ -14,13 +14,14 @@ class Treffend_Cookies_Public
         add_action('wp_head', [__CLASS__, 'add_header_code'], 1);
         add_action('wp_body_open', [__CLASS__, 'add_body_code']);
         add_action('wp_footer', [__CLASS__, 'add_footer_code'], 100);
+        add_action('wp_footer', [__CLASS__, 'add_category_code'], 5);
         add_filter('body_class', [__CLASS__, 'add_dev_mode_class']);
         add_shortcode('treffend_cookie_settings_link', [__CLASS__, 'cookie_settings_link_shortcode']);
     }
     
     /**
      * Shortcode to display a cookie settings link/button
-     * Usage: [treffend_cookie_settings_link] or [treffend_cookie_settings_link text="Cookie Instellingen"]
+     * Usage: [treffend_cookie_settings_link] or [treffend_cookie_settings_link text="Cookie Instellingen" type="button"]
      */
     public static function cookie_settings_link_shortcode($atts)
     {
@@ -29,24 +30,8 @@ class Treffend_Cookies_Public
             'class' => 'treffend-cookie-settings-link',
             'type' => 'link' // 'link' or 'button'
         ), $atts);
-        
-        $text = esc_html($atts['text']);
-        $class = esc_attr($atts['class']);
-        $type = $atts['type'] === 'button' ? 'button' : 'a';
-        
-        if ($type === 'button') {
-            return sprintf(
-                '<button type="button" class="%s" onclick="if(typeof window.treffendCookiesOpenModal === \'function\') { window.treffendCookiesOpenModal(); return false; }">%s</button>',
-                $class,
-                $text
-            );
-        } else {
-            return sprintf(
-                '<a href="#" class="%s" onclick="if(typeof window.treffendCookiesOpenModal === \'function\') { window.treffendCookiesOpenModal(); return false; }">%s</a>',
-                $class,
-                $text
-            );
-        }
+
+        return treffend_cookie_settings_link($atts['text'], $atts['class'], $atts['type']);
     }
     
     public static function add_dev_mode_class($classes)
@@ -90,6 +75,24 @@ class Treffend_Cookies_Public
         if (function_exists('get_field')) {
             $code = get_field('treffend_cookie-code_bottom_body', 'option');
             echo $code;
+        }
+    }
+
+    /**
+     * Code per cookie category. Inert in a <template> until the JS loads it after consent.
+     */
+    public static function add_category_code()
+    {
+        if (!function_exists('get_field')) {
+            return;
+        }
+
+        foreach (array('analytics', 'marketing', 'preferences') as $category) {
+            $code = get_field('treffend_cookie-code_' . $category, 'option');
+
+            if (is_string($code) && trim($code) !== '') {
+                echo '<template data-cookie-category="' . esc_attr($category) . '">' . $code . '</template>' . "\n";
+            }
         }
     }
 }

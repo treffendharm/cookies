@@ -34,7 +34,11 @@
     let lastFocusableElement = null;
     let focusBeforeModal = null;
     
-    // Consent Mode key per cookie category (used by blocked embeds)
+    // Config from the head (version, expiry, log URL, cookies to clean up).
+    // A theme with an old head template has no config: fall back to plain storage.
+    const config = window.treffendCookies || { version: 1, maxAge: Infinity, logUrl: '', cleanup: {} };
+    
+    // Consent Mode key per cookie category
     const categoryStorage = {
         analytics: 'analytics_storage',
         marketing: 'ad_storage',
@@ -53,24 +57,164 @@
     }
     
     /**
-     * Check if consent has been given
+     * Write to localStorage, ignore when blocked
      */
-    function hasConsent() {
-        return getStored('consentMode') !== null;
+    function setStored(key, value) {
+        try {
+            localStorage.setItem(key, value);
+        } catch (e) {}
     }
     
     /**
-     * Get current consent from localStorage
+     * Valid saved consent: checked in the head for version and expiry
      */
-    function getCurrentConsent() {
-        const stored = getStored('consentMode');
-        if (!stored) return null;
-        
+    let currentConsent = config.consent !== undefined ? config.consent : parseStoredConsent();
+    
+    function parseStoredConsent() {
         try {
-            return JSON.parse(stored);
+            return JSON.parse(getStored('consentMode'));
         } catch (e) {
             return null;
         }
+    }
+    
+    /**
+     * Check if (valid) consent has been given
+     */
+    function hasConsent() {
+        return currentConsent !== null;
+    }
+    
+    /**
+     * Get current consent (Consent Mode object) or null
+     */
+    function getCurrentConsent() {
+        return currentConsent;
+    }
+    
+    /**
+     * Random ID for this browser's consent, kept with the choice.
+     * The log stores only its hash.
+     */
+    function getConsentId() {
+        let id = getStored('consentId');
+        
+        if (!id) {
+            id = window.crypto && crypto.randomUUID
+                ? crypto.randomUUID()
+                : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                    const r = Math.random() * 16 | 0;
+                    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+                });
+            setStored('consentId', id);
+        }
+        
+        return id;
+    }
+    
+    /**
+     * Send the choice to the consent log (proof of consent)
+     */
+    function logConsent(consent) {
+        if (!config.logUrl || !window.fetch) return;
+        
+        fetch(config.logUrl, {
+            method: 'POST',
+            keepalive: true,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                id: getConsentId(),
+                analytics: !!consent.analytics,
+                marketing: !!consent.marketing,
+                preferences: !!consent.preferences,
+                version: config.version
+            })
+        }).catch(function() {});
+        
+        showConsentId();
+    }
+    
+    /**
+     * Show the consent ID in the settings modal, so a visitor can refer to it
+     */
+    function showConsentId() {
+        const element = document.getElementById('cookie-consent-id');
+        const id = getStored('consentId');
+        
+        if (!element || !config.logUrl || !id) return;
+        
+        element.querySelector('code').textContent = id;
+        element.hidden = false;
+    }
+    
+    /**
+     * Remove first-party cookies of withdrawn categories (e.g. _ga after rejecting analytics)
+     */
+    function cleanupCookies(consent) {
+        const prefixes = [];
+        
+        Object.keys(config.cleanup || {}).forEach(function(category) {
+            if (!consent[category]) {
+                prefixes.push.apply(prefixes, config.cleanup[category]);
+            }
+        });
+        
+        if (!prefixes.length) return;
+        
+        const hostParts = location.hostname.split('.');
+        
+        document.cookie.split(';').forEach(function(part) {
+            const name = part.split('=')[0].trim();
+            
+            if (!prefixes.some(function(prefix) { return name.indexOf(prefix) === 0; })) return;
+            
+            // Cookies can be set on any parent domain, so try them all
+            const expire = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+            document.cookie = expire;
+            for (let i = 0; i < hostParts.length - 1; i++) {
+                document.cookie = expire + '; domain=.' + hostParts.slice(i).join('.');
+            }
+        });
+    }
+    
+    /**
+     * Load code per category (<template data-cookie-category>) once it is granted.
+     * Scripts from a template don't run, so they are recreated.
+     */
+    function loadCategoryCode(consentMode) {
+        if (!consentMode) return;
+        
+        document.querySelectorAll('template[data-cookie-category]:not([data-cookie-loaded])').forEach(function(template) {
+            if (consentMode[categoryStorage[template.dataset.cookieCategory]] !== 'granted') return;
+            
+            const content = template.content.cloneNode(true);
+            
+            content.querySelectorAll('script').forEach(function(oldScript) {
+                const script = document.createElement('script');
+                Array.from(oldScript.attributes).forEach(function(attribute) {
+                    script.setAttribute(attribute.name, attribute.value);
+                });
+                script.textContent = oldScript.textContent;
+                oldScript.replaceWith(script);
+            });
+            
+            template.setAttribute('data-cookie-loaded', '');
+            template.after(content);
+        });
+    }
+    
+    /**
+     * Tell GTM and other scripts about the choice: event `treffend_consent`
+     */
+    function pushConsentEvent(consentMode, action) {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+            event: 'treffend_consent',
+            consent_action: action,
+            consent_analytics: consentMode.analytics_storage,
+            consent_marketing: consentMode.ad_storage,
+            consent_preferences: consentMode.personalization_storage
+        });
     }
     
     /**
@@ -87,19 +231,35 @@
             'personalization_storage': consent.preferences ? 'granted' : 'denied',
         };
         
+        // Code that already runs can't be stopped: reload when its category is withdrawn
+        const mustReload = Object.keys(categoryStorage).some(function(category) {
+            return !consent[category] && document.querySelector('template[data-cookie-category="' + category + '"][data-cookie-loaded]');
+        });
+        
         // Update Google Consent Mode V2
         if (typeof gtag === 'function') {
             gtag('consent', 'update', consentMode);
         }
         
         // Store consent
-        try {
-            localStorage.setItem('consentMode', JSON.stringify(consentMode));
-            localStorage.setItem('consentTimestamp', Date.now().toString());
-        } catch (e) {}
+        setStored('consentMode', JSON.stringify(consentMode));
+        setStored('consentTimestamp', Date.now().toString());
+        setStored('consentVersion', String(config.version));
+        currentConsent = consentMode;
         
-        // Load blocked embeds that are now allowed
+        // Withdrawn categories: remove their cookies
+        cleanupCookies(consent);
+        
+        // Load what is now allowed
         loadEmbeds(consentMode);
+        loadCategoryCode(consentMode);
+        pushConsentEvent(consentMode, 'update');
+        logConsent(consent);
+        
+        if (mustReload) {
+            window.location.reload();
+            return;
+        }
         
         // Announce to screen readers
         announceStatus('Cookie voorkeuren opgeslagen');
@@ -502,7 +662,7 @@
         // Listen for clicks on menu links with cookie settings hash
         // This allows site admins to add a custom link in menus with URL: #cookie-settings
         document.addEventListener('click', function(e) {
-            const link = e.target.closest('a[href*="#cookie-settings"], a[href*="#treffend-cookie-settings"]');
+            const link = e.target.closest('a[href*="#cookie-settings"], a[href*="#treffend-cookie-settings"], [data-cookie-settings]');
             if (link && typeof window.treffendCookiesOpenModal === 'function') {
                 e.preventDefault();
                 window.treffendCookiesOpenModal();
@@ -525,8 +685,13 @@
             loadConsentIntoCheckboxes();
         }
         
-        // Load embeds that already have consent
-        loadEmbeds(getCurrentConsent());
+        // Load what already has consent
+        if (hasConsent()) {
+            loadEmbeds(currentConsent);
+            loadCategoryCode(currentConsent);
+            pushConsentEvent(currentConsent, 'load');
+            showConsentId();
+        }
     }
     
     // Initialize when DOM is ready

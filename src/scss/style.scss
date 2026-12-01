@@ -261,6 +261,13 @@
         line-height: 1.6;
     }
 
+    &__consent-id {
+        margin: 1.5em 0 0;
+        font-size: 0.875rem;
+        opacity: 0.8;
+        overflow-wrap: anywhere;
+    }
+
     &__links {
         margin-bottom: 1.5em;
         display: flex;
@@ -426,9 +433,14 @@
 
     .cookie {
 
+        --_cookie_banner_offset: 1rem;
+
+        // Same gap on both sides on small screens
         &.banner-right_bottom,
         &.banner-left_bottom {
-            max-width: calc(100% - 2em);
+            left: var(--_cookie_banner_offset);
+            right: var(--_cookie_banner_offset);
+            max-width: none;
         }
     }
 }

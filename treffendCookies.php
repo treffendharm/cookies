@@ -31,8 +31,8 @@ function treffend_cookie_default($key)
 {
     $defaults = array(
         'title' => 'Cookies',
-        'text' => 'Wij gebruiken cookies om je ervaring op onze website te verbeteren.',
-        'accept' => 'OK',
+        'text' => 'We gebruiken cookies om te meten hoe de website wordt gebruikt (analytics) en om relevante advertenties te tonen (marketing). Je kunt ze accepteren of weigeren en je keuze altijd wijzigen.',
+        'accept' => 'Accepteren',
         'decline' => 'Weigeren',
         'settings' => 'Cookie Instellingen',
         'save' => 'Opslaan',
@@ -212,6 +212,7 @@ require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-admin.
 require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-public.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-acf.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-embeds.php';
+require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-log.php';
 // actions
 require_once plugin_dir_path(__FILE__) . 'includes/actions.php';
 
@@ -223,8 +224,10 @@ function init_treffend_cookies()
     Treffend_Cookies_Public::init();
     Treffend_Cookies_ACF::init();
     Treffend_Cookies_Embeds::init();
+    Treffend_Cookies_Log::init();
 }
 add_action('plugins_loaded', 'init_treffend_cookies');
+register_deactivation_hook(__FILE__, array('Treffend_Cookies_Log', 'deactivate'));
 
 
 // Add settings link to the plugin
@@ -238,8 +241,9 @@ add_filter('plugin_action_links_' . plugin_basename(__FILE__), 'my_plugin_settin
 
 
 /**
- * Display a cookie settings link/button
- * 
+ * Display a cookie settings link/button.
+ * The click is handled by the plugin JS (`#cookie-settings` or `data-cookie-settings`).
+ *
  * @param string $text Link/button text (default: 'Cookie Instellingen')
  * @param string $class CSS class to add
  * @param string $type 'link' or 'button' (default: 'link')
@@ -247,21 +251,48 @@ add_filter('plugin_action_links_' . plugin_basename(__FILE__), 'my_plugin_settin
  */
 function treffend_cookie_settings_link($text = 'Cookie Instellingen', $class = 'treffend-cookie-settings-link', $type = 'link')
 {
-    $text = esc_html($text);
-    $class = esc_attr($class);
-    $type = $type === 'button' ? 'button' : 'a';
-    
     if ($type === 'button') {
-        return sprintf(
-            '<button type="button" class="%s" onclick="if(typeof window.treffendCookiesOpenModal === \'function\') { window.treffendCookiesOpenModal(); return false; }">%s</button>',
-            $class,
-            $text
-        );
-    } else {
-        return sprintf(
-            '<a href="#" class="%s" onclick="if(typeof window.treffendCookiesOpenModal === \'function\') { window.treffendCookiesOpenModal(); return false; }">%s</a>',
-            $class,
-            $text
-        );
+        return sprintf('<button type="button" class="%s" data-cookie-settings>%s</button>', esc_attr($class), esc_html($text));
     }
+
+    return sprintf('<a href="#cookie-settings" class="%s">%s</a>', esc_attr($class), esc_html($text));
+}
+
+/**
+ * Whole number option, or the fallback when empty or below 1.
+ *
+ * @param string $field_name
+ * @param int $fallback
+ * @return int
+ */
+function treffend_cookie_option_number($field_name, $fallback)
+{
+    $value = function_exists('get_field') ? (int) get_field($field_name, 'option') : 0;
+
+    return $value > 0 ? $value : $fallback;
+}
+
+/**
+ * Config for the front-end scripts, printed in the head.
+ *
+ * @return array
+ */
+function treffend_cookie_js_config()
+{
+    $months = treffend_cookie_option_number('treffend_cookie-consent_months', 12);
+
+    $config = array(
+        // Raise the version to ask every visitor again
+        'version' => treffend_cookie_option_number('treffend_cookie-consent_version', 1),
+        'maxAge' => $months * (YEAR_IN_SECONDS / 12) * 1000,
+        'logUrl' => Treffend_Cookies_Log::enabled() ? esc_url_raw(rest_url('treffend-cookies/v1/consent')) : '',
+        // Cookie name prefixes removed when a category is withdrawn
+        'cleanup' => array(
+            'analytics' => array('_ga', '_gid', '_gat', '_hj', '_clck', '_clsk'),
+            'marketing' => array('_gcl', '_fbp', '_fbc', '_ttp', '_uet', '_pin_unauth', 'li_fat_id'),
+            'preferences' => array(),
+        ),
+    );
+
+    return apply_filters('treffend_cookie_js_config', $config);
 }
