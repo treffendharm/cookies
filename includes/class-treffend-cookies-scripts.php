@@ -314,6 +314,43 @@ class Treffend_Cookies_Scripts
             }
         }
 
+        return self::open_cookie_database($name);
+    }
+
+    /**
+     * Fallback for cookies the plugin's own list doesn't know:
+     * the Open Cookie Database (Apache-2.0), bundled in data/. Exact names first, then prefixes.
+     */
+    public static function open_cookie_database($name)
+    {
+        static $cookies = null;
+
+        if ($cookies === null) {
+            $file = TREFFENDCOOKIES_PLUGIN_DIR . '/data/open-cookie-database.json';
+            $data = file_exists($file) ? json_decode(file_get_contents($file), true) : null;
+            $cookies = isset($data['cookies']) ? $data['cookies'] : array();
+        }
+
+        $prefix = null;
+
+        foreach ($cookies as $cookie) {
+            list($pattern, $wildcard, $category, $provider, $purpose, $duration) = $cookie;
+
+            if ($name === $pattern) {
+                return compact('category', 'provider', 'purpose', 'duration') + array('source' => 'ocd');
+            }
+
+            // Longest matching prefix wins
+            if ($wildcard && strpos($name, $pattern) === 0 && (!$prefix || strlen($pattern) > strlen($prefix[0]))) {
+                $prefix = $cookie;
+            }
+        }
+
+        if ($prefix) {
+            list(, , $category, $provider, $purpose, $duration) = $prefix;
+            return compact('category', 'provider', 'purpose', 'duration') + array('source' => 'ocd');
+        }
+
         return null;
     }
 

@@ -1,0 +1,20 @@
+# Build tools only: nothing from node_modules ends up in cookies.zip.
+# One grouped PR per week instead of a PR (and mail) per package.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      build-tools:
+        applies-to: version-updates
+        patterns: ["*"]
+      build-tools-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

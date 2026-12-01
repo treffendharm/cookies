@@ -69,9 +69,17 @@ Doe daarna even `git pull`, want de Action heeft een commit op `main` gezet.
 
 Sites zien de update binnen een paar uur. Direct testen kan via **Dashboard > Updates > Opnieuw controleren**.
 
+### Cookie-database verversen
+
+De scan herkent cookies met een eigen lijst (`includes/known.php`) en daarna de [Open Cookie Database](https://github.com/jkwakman/Open-Cookie-Database) (Apache 2.0, ruim 2.000 cookies), gebundeld in `data/`. Ververs hem voor een release:
+
+```bash
+npm run update:cookies
+```
+
 ### Wat niet in de zip komt
 
-Alles in `.distignore`: `src/`, `node_modules`, `package*.json`, `.env*`, `.github` en deze README.
+Alles in `.distignore`: `src/`, `bin/`, `node_modules`, `package*.json`, `.env*`, `.github` en deze README. De npm-pakketten zijn alleen bouwgereedschap; Dependabot-meldingen daarover raken de plugin op sites niet.
 
 ## Development
 
