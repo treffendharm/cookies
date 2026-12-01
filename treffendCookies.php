@@ -42,6 +42,8 @@ function treffend_cookie_default($key)
         'modal_description' => 'Kies welke cookies u wilt accepteren. U kunt uw voorkeuren op elk moment wijzigen.',
         'privacy_label' => 'Privacyverklaring',
         'cookie_policy_label' => 'Cookiebeleid',
+        'embed_text' => 'Deze inhoud van {dienst} plaatst cookies. Accepteer {categorie}-cookies om hem te bekijken.',
+        'embed_button' => 'Accepteren en laden',
     );
 
     return isset($defaults[$key]) ? $defaults[$key] : '';
@@ -69,6 +71,31 @@ function treffend_cookie_option_text($field_name, $default_key)
     }
 
     return $value;
+}
+
+/**
+ * Title of a cookie category: analytics, marketing or preferences.
+ *
+ * @param string $category
+ * @return string
+ */
+function treffend_cookie_category_title($category)
+{
+    $defaults = array(
+        'analytics' => 'Analytics',
+        'marketing' => 'Marketing',
+        'preferences' => 'Voorkeuren',
+    );
+    $fallback = isset($defaults[$category]) ? $defaults[$category] : $category;
+
+    if (!function_exists('get_field')) {
+        return $fallback;
+    }
+
+    $group = get_field('treffend_cookie-category_' . $category, 'option');
+    $title = is_array($group) && isset($group['title']) ? trim($group['title']) : '';
+
+    return $title !== '' ? $title : $fallback;
 }
 
 /**
@@ -184,6 +211,7 @@ require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-assets
 require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-admin.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-public.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-acf.php';
+require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-embeds.php';
 // actions
 require_once plugin_dir_path(__FILE__) . 'includes/actions.php';
 
@@ -194,6 +222,7 @@ function init_treffend_cookies()
     Treffend_Cookies_Admin::init();
     Treffend_Cookies_Public::init();
     Treffend_Cookies_ACF::init();
+    Treffend_Cookies_Embeds::init();
 }
 add_action('plugins_loaded', 'init_treffend_cookies');
 

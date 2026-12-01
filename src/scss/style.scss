@@ -455,7 +455,7 @@
 
 // Fallback when the theme has no `.btn`.
 // Specificity stays 0 so a real theme button always wins.
-:where(.btn-accept, .btn-decline, .cookie-modal__button) {
+:where(.btn-accept, .btn-decline, .cookie-modal__button, .cookie-embed-button) {
     display: inline-flex;
     justify-content: center;
     align-items: center;
@@ -482,4 +482,43 @@
         outline: var(--cookie-focus-outline);
         outline-offset: var(--cookie-focus-offset);
     }
+}
+// Blocked embed (YouTube, Vimeo, Maps) until consent.
+// Takes the size of the iframe it replaces.
+.cookie-embed {
+    font-family: var(--font-default, var(--font-text, inherit));
+    background-color: var(--cookie-secondary-bg);
+    color: var(--cookie-banner-text);
+    border-radius: var(--cookie-border-radius);
+    aspect-ratio: var(--cookie-embed-ratio, 16 / 9);
+    width: 100%;
+    max-width: var(--cookie-embed-width, none);
+    padding: 1.5rem;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    text-align: center;
+
+    .text {
+        max-width: 32rem;
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    // Responsive WordPress embed block: the wrapper sets the ratio
+    .wp-embed-responsive .wp-has-aspect-ratio & {
+        position: absolute;
+        inset: 0;
+        max-width: none;
+        aspect-ratio: auto;
+    }
+}
+
+// Themes often set iframe { display: block }, which beats [hidden]
+iframe[data-cookie-src] {
+    display: none !important;
 }

@@ -15,6 +15,13 @@ class Treffend_Cookies_ACF
                 return;
             }
 
+            // Embed fields only show when blocking is on
+            $block_on = array(array(array(
+                'field' => 'field_cookie_embeds_block',
+                'operator' => '==',
+                'value' => '1',
+            )));
+
             acf_add_local_field_group(array(
                 'key' => 'group_66bc9946034dc',
                 'title' => 'Cookie options',
@@ -488,6 +495,92 @@ class Treffend_Cookies_ACF
                         'placeholder' => '',
                         'prepend' => '',
                         'append' => '',
+                    ),
+                    array(
+                        'key' => 'field_cookie_embeds_tab',
+                        'label' => 'Embeds',
+                        'name' => '',
+                        'type' => 'tab',
+                        'placement' => 'left',
+                    ),
+                    array(
+                        'key' => 'field_cookie_embeds_block',
+                        'label' => 'Embeds blokkeren tot toestemming',
+                        'name' => 'treffend_cookie-embeds_block',
+                        'type' => 'true_false',
+                        'instructions' => 'YouTube, Vimeo en Google Maps laden pas na toestemming. Tot die tijd staat er een melding met een knop om te accepteren en te laden. Een iframe met data-cookie-allow wordt nooit geblokkeerd.',
+                        'ui' => 1,
+                        'default_value' => 0,
+                    ),
+                    array(
+                        'key' => 'field_cookie_embeds_category_youtube',
+                        'label' => 'Categorie YouTube',
+                        'name' => 'treffend_cookie-embeds_category_youtube',
+                        'type' => 'select',
+                        'choices' => array(
+                            'marketing' => 'Marketing',
+                            'analytics' => 'Analytics',
+                            'preferences' => 'Voorkeuren',
+                        ),
+                        'default_value' => 'marketing',
+                        'wrapper' => array('width' => '33'),
+                        'conditional_logic' => $block_on,
+                    ),
+                    array(
+                        'key' => 'field_cookie_embeds_category_vimeo',
+                        'label' => 'Categorie Vimeo',
+                        'name' => 'treffend_cookie-embeds_category_vimeo',
+                        'type' => 'select',
+                        'choices' => array(
+                            'marketing' => 'Marketing',
+                            'analytics' => 'Analytics',
+                            'preferences' => 'Voorkeuren',
+                        ),
+                        'default_value' => 'marketing',
+                        'wrapper' => array('width' => '33'),
+                        'conditional_logic' => $block_on,
+                    ),
+                    array(
+                        'key' => 'field_cookie_embeds_category_maps',
+                        'label' => 'Categorie Google Maps',
+                        'name' => 'treffend_cookie-embeds_category_maps',
+                        'type' => 'select',
+                        'choices' => array(
+                            'marketing' => 'Marketing',
+                            'analytics' => 'Analytics',
+                            'preferences' => 'Voorkeuren',
+                        ),
+                        'default_value' => 'marketing',
+                        'wrapper' => array('width' => '33'),
+                        'conditional_logic' => $block_on,
+                    ),
+                    array(
+                        'key' => 'field_cookie_embeds_text',
+                        'label' => 'Tekst bij geblokkeerde embed',
+                        'name' => 'treffend_cookie-embeds_text',
+                        'type' => 'textarea',
+                        'instructions' => 'Laat leeg voor de standaardtekst. {dienst} en {categorie} worden ingevuld.',
+                        'placeholder' => 'Deze inhoud van {dienst} plaatst cookies. Accepteer {categorie}-cookies om hem te bekijken.',
+                        'rows' => 2,
+                        'conditional_logic' => $block_on,
+                    ),
+                    array(
+                        'key' => 'field_cookie_embeds_button',
+                        'label' => 'Knoptekst',
+                        'name' => 'treffend_cookie-embeds_button',
+                        'type' => 'text',
+                        'placeholder' => 'Accepteren en laden',
+                        'instructions' => 'Laat leeg voor “Accepteren en laden”.',
+                        'conditional_logic' => $block_on,
+                    ),
+                    array(
+                        'key' => 'field_cookie_embeds_youtube_nocookie',
+                        'label' => 'YouTube via youtube-nocookie.com',
+                        'name' => 'treffend_cookie-embeds_youtube_nocookie',
+                        'type' => 'true_false',
+                        'instructions' => 'Zet minder cookies, maar YouTube slaat nog steeds gegevens op. Werkt ook als blokkeren uit staat.',
+                        'ui' => 1,
+                        'default_value' => 0,
                     ),
                     array(
                         'key' => 'field_cookie_categories_tab',
