@@ -4,7 +4,7 @@ Plugin Name: Treffend Cookies
 Plugin URI: https://github.com/treffendharm/cookies
 Description: This plugin adds a cookie banner to your WordPress site. It works with Google Consent mode v2.
 Version: 3.1.1
-Requires at least: 6.0
+Requires at least: 6.6
 Requires PHP: 7.4
 Author: Treffend & Co - Harm van de Kraats
 Author URI: https://treffendenco.nl
@@ -42,11 +42,33 @@ function treffend_cookie_default($key)
         'modal_description' => 'Kies welke cookies u wilt accepteren. U kunt uw voorkeuren op elk moment wijzigen.',
         'privacy_label' => 'Privacyverklaring',
         'cookie_policy_label' => 'Cookiebeleid',
+        'analytics_title' => 'Analytics',
+        'analytics_description' => 'Deze cookies helpen ons te begrijpen hoe bezoekers onze website gebruiken door informatie te verzamelen en te rapporteren.',
+        'marketing_title' => 'Marketing',
+        'marketing_description' => 'Deze cookies worden gebruikt om advertenties te tonen die relevant zijn voor u en uw interesses.',
+        'preferences_title' => 'Voorkeuren',
+        'preferences_description' => 'Deze cookies onthouden uw voorkeuren en instellingen om uw ervaring te personaliseren.',
         'embed_text' => 'Deze inhoud van {dienst} plaatst cookies. Accepteer {categorie}-cookies om hem te bekijken.',
         'embed_button' => 'Accepteren en laden',
     );
 
     return isset($defaults[$key]) ? $defaults[$key] : '';
+}
+
+/**
+ * Raw value of a plugin setting, or $default when it was never saved.
+ * Stored as `options_{name}`: the same rows the old ACF options page used,
+ * so existing sites keep their settings.
+ *
+ * @param string $name
+ * @param mixed $default
+ * @return mixed
+ */
+function treffend_cookie_field($name, $default = null)
+{
+    $value = get_option('options_' . $name, null);
+
+    return $value === null ? $default : $value;
 }
 
 /**
@@ -59,12 +81,7 @@ function treffend_cookie_default($key)
 function treffend_cookie_option_text($field_name, $default_key)
 {
     $fallback = treffend_cookie_default($default_key);
-
-    if (!function_exists('get_field')) {
-        return $fallback;
-    }
-
-    $value = get_field($field_name, 'option');
+    $value = treffend_cookie_field($field_name);
 
     if (!is_string($value) || trim($value) === '') {
         return $fallback;
@@ -81,25 +98,11 @@ function treffend_cookie_option_text($field_name, $default_key)
  */
 function treffend_cookie_category_title($category)
 {
-    $defaults = array(
-        'analytics' => 'Analytics',
-        'marketing' => 'Marketing',
-        'preferences' => 'Voorkeuren',
-    );
-    $fallback = isset($defaults[$category]) ? $defaults[$category] : $category;
-
-    if (!function_exists('get_field')) {
-        return $fallback;
-    }
-
-    $group = get_field('treffend_cookie-category_' . $category, 'option');
-    $title = is_array($group) && isset($group['title']) ? trim($group['title']) : '';
-
-    return $title !== '' ? $title : $fallback;
+    return treffend_cookie_option_text('treffend_cookie-category_' . $category . '_title', $category . '_title');
 }
 
 /**
- * ACF link field as url, title and target. Null when no url is set.
+ * Link setting as url, title and target. Null when no url is set.
  *
  * @param string $field_name
  * @param string $fallback_title
@@ -107,11 +110,7 @@ function treffend_cookie_category_title($category)
  */
 function treffend_cookie_get_link($field_name, $fallback_title)
 {
-    if (!function_exists('get_field')) {
-        return null;
-    }
-
-    $field = get_field($field_name, 'option');
+    $field = treffend_cookie_field($field_name);
 
     if (is_string($field)) {
         $url = $field;
@@ -145,12 +144,8 @@ function treffend_cookie_get_link($field_name, $fallback_title)
  */
 function treffend_cookie_button_classes($field_name, $fallback = 'btn')
 {
-    $value = '';
-
-    if (function_exists('get_field')) {
-        $field = get_field($field_name, 'option');
-        $value = is_string($field) ? trim($field) : '';
-    }
+    $field = treffend_cookie_field($field_name);
+    $value = is_string($field) ? trim($field) : '';
 
     if ($value === '') {
         $value = $fallback;
@@ -210,7 +205,6 @@ $treffend_cookies_updater->getVcsApi()->enableReleaseAssets('/cookies\.zip($|[?&
 require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-assets.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-admin.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-public.php';
-require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-acf.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-embeds.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-log.php';
 // actions
@@ -222,7 +216,6 @@ function init_treffend_cookies()
     Treffend_Cookies_Assets::init();
     Treffend_Cookies_Admin::init();
     Treffend_Cookies_Public::init();
-    Treffend_Cookies_ACF::init();
     Treffend_Cookies_Embeds::init();
     Treffend_Cookies_Log::init();
 }
@@ -267,7 +260,7 @@ function treffend_cookie_settings_link($text = 'Cookie Instellingen', $class = '
  */
 function treffend_cookie_option_number($field_name, $fallback)
 {
-    $value = function_exists('get_field') ? (int) get_field($field_name, 'option') : 0;
+    $value = (int) treffend_cookie_field($field_name, 0);
 
     return $value > 0 ? $value : $fallback;
 }

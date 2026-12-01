@@ -32,12 +32,8 @@ class Treffend_Cookies_Log
 
     public static function enabled()
     {
-        if (!function_exists('get_field')) {
-            return false;
-        }
-
         // Empty (never saved) counts as on
-        $value = get_field('treffend_cookie-log', 'option');
+        $value = treffend_cookie_field('treffend_cookie-log');
 
         return $value === null || $value === '' || (bool) $value;
     }

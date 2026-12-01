@@ -36,7 +36,7 @@ class Treffend_Cookies_Public
     
     public static function add_dev_mode_class($classes)
     {
-        if (function_exists('get_field') && get_field('treffend_cookie-dev_mode', 'option')) {
+        if (treffend_cookie_field('treffend_cookie-dev_mode')) {
             $classes[] = 'cookie-dev-mode';
         }
         return $classes;
@@ -44,38 +44,24 @@ class Treffend_Cookies_Public
 
     public static function display_cookie_banner()
     {
-        // Check if the ACF function exists to avoid errors
-        if (function_exists('get_field')) {
-            // Use the template loader function
-            treffend_cookie_get_template('treffend-banner.php');
-            // Also load the modal template
-            treffend_cookie_get_template('treffend-cookie-modal.php');
-        }
+        treffend_cookie_get_template('treffend-banner.php');
+        treffend_cookie_get_template('treffend-cookie-modal.php');
     }
 
     public static function add_header_code()
     {
-        if (function_exists('get_field')) {
-            treffend_cookie_get_template('treffend-head-code.php');
-            $code = get_field('treffend_cookie-code_head', 'option');
-            echo $code;
-        }
+        treffend_cookie_get_template('treffend-head-code.php');
+        echo treffend_cookie_field('treffend_cookie-code_head', '');
     }
 
     public static function add_body_code()
     {
-        if (function_exists('get_field')) {
-            $code = get_field('treffend_cookie-code_top_body', 'option');
-            echo $code;
-        }
+        echo treffend_cookie_field('treffend_cookie-code_top_body', '');
     }
 
     public static function add_footer_code()
     {
-        if (function_exists('get_field')) {
-            $code = get_field('treffend_cookie-code_bottom_body', 'option');
-            echo $code;
-        }
+        echo treffend_cookie_field('treffend_cookie-code_bottom_body', '');
     }
 
     /**
@@ -83,12 +69,8 @@ class Treffend_Cookies_Public
      */
     public static function add_category_code()
     {
-        if (!function_exists('get_field')) {
-            return;
-        }
-
         foreach (array('analytics', 'marketing', 'preferences') as $category) {
-            $code = get_field('treffend_cookie-code_' . $category, 'option');
+            $code = treffend_cookie_field('treffend_cookie-code_' . $category);
 
             if (is_string($code) && trim($code) !== '') {
                 echo '<template data-cookie-category="' . esc_attr($category) . '">' . $code . '</template>' . "\n";

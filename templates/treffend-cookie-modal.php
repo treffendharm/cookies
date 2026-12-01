@@ -30,20 +30,15 @@ $button_reject_all = treffend_cookie_option_text('treffend_cookie-button_reject_
 $primary_button_class = treffend_cookie_modal_button_class('primary', 'treffend_cookie-button_class_primary');
 $secondary_button_class = treffend_cookie_modal_button_class('secondary', 'treffend_cookie-button_class_secondary');
 
-// Get category configurations
-$analytics_category = get_field('treffend_cookie-category_analytics', 'option');
-$marketing_category = get_field('treffend_cookie-category_marketing', 'option');
-$preferences_category = get_field('treffend_cookie-category_preferences', 'option');
-
-// Set defaults if not configured
+// Category titles and descriptions, with defaults
 $analytics_title = treffend_cookie_category_title('analytics');
-$analytics_desc = $analytics_category['description'] ?? 'Deze cookies helpen ons te begrijpen hoe bezoekers onze website gebruiken door informatie te verzamelen en te rapporteren.';
+$analytics_desc = treffend_cookie_option_text('treffend_cookie-category_analytics_description', 'analytics_description');
 
 $marketing_title = treffend_cookie_category_title('marketing');
-$marketing_desc = $marketing_category['description'] ?? 'Deze cookies worden gebruikt om advertenties te tonen die relevant zijn voor u en uw interesses.';
+$marketing_desc = treffend_cookie_option_text('treffend_cookie-category_marketing_description', 'marketing_description');
 
 $preferences_title = treffend_cookie_category_title('preferences');
-$preferences_desc = $preferences_category['description'] ?? 'Deze cookies onthouden uw voorkeuren en instellingen om uw ervaring te personaliseren.';
+$preferences_desc = treffend_cookie_option_text('treffend_cookie-category_preferences_description', 'preferences_description');
 
 ?>
 

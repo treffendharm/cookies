@@ -51,8 +51,8 @@ class Treffend_Cookies_Embeds
         }
 
         $settings = array(
-            'block' => (bool) get_field('treffend_cookie-embeds_block', 'option'),
-            'nocookie' => (bool) get_field('treffend_cookie-embeds_youtube_nocookie', 'option'),
+            'block' => (bool) treffend_cookie_field('treffend_cookie-embeds_block'),
+            'nocookie' => (bool) treffend_cookie_field('treffend_cookie-embeds_youtube_nocookie'),
             'text' => treffend_cookie_option_text('treffend_cookie-embeds_text', 'embed_text'),
             'button' => treffend_cookie_option_text('treffend_cookie-embeds_button', 'embed_button'),
             'button_class' => treffend_cookie_button_classes('treffend_cookie-button_class_primary', 'btn'),
@@ -63,7 +63,7 @@ class Treffend_Cookies_Embeds
 
     public static function start_buffer()
     {
-        if (!function_exists('get_field') || is_admin() || is_feed() || is_embed() || wp_doing_ajax() || is_customize_preview()) {
+        if (is_admin() || is_feed() || is_embed() || wp_doing_ajax() || is_customize_preview()) {
             return;
         }
 
@@ -138,7 +138,7 @@ class Treffend_Cookies_Embeds
      */
     public static function service_category($service)
     {
-        $category = get_field('treffend_cookie-embeds_category_' . $service, 'option');
+        $category = treffend_cookie_field('treffend_cookie-embeds_category_' . $service);
 
         return in_array($category, array('marketing', 'analytics', 'preferences'), true) ? $category : 'marketing';
     }

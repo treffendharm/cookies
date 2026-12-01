@@ -1,6 +1,6 @@
 # Treffend Cookies
 
-WordPress-plugin voor een cookiebanner met Google Consent Mode v2. Instellingen staan onder **Instellingen > Cookie Options** (ACF).
+WordPress-plugin voor een cookiebanner met Google Consent Mode v2. Instellingen staan onder **Instellingen > Cookies**. ACF is niet meer nodig.
 
 ## Installeren
 
@@ -21,7 +21,7 @@ Vanaf versie 3.1.0 werkt de plugin zichzelf bij via GitHub Releases. Sites met e
 
 ## Embeds blokkeren
 
-Optioneel, standaard uit: **Cookie Options > Embeds**. Iframes van YouTube, Vimeo en Google Maps laden dan pas na toestemming. Tot die tijd staat er een melding met de knop *Accepteren en laden*; die zet alleen de categorie van die dienst aan (standaard Marketing, per dienst instelbaar).
+Optioneel, standaard uit: **Instellingen > Cookies > Embeds**. Iframes van YouTube, Vimeo en Google Maps laden dan pas na toestemming. Tot die tijd staat er een melding met de knop *Accepteren en laden*; die zet alleen de categorie van die dienst aan (standaard Marketing, per dienst instelbaar).
 
 - Werkt op de hele pagina-output (content, blocks, ACF-velden, thema).
 - Een iframe nooit blokkeren: geef hem `data-cookie-allow`.
@@ -58,8 +58,11 @@ Alles in `.distignore`: `src/`, `node_modules`, `package*.json`, `.env*`, `.gith
 
 ```bash
 npm install
-npm run dev
+npm run dev        # banner (src/js, src/scss)
+npm run dev:admin  # instellingenpagina (src/admin, React met @wordpress/components)
 ```
+
+`npm run build` bouwt beide. De velden van de instellingenpagina staan op één plek: `Treffend_Cookies_Admin::sections()`. Waarden worden opgeslagen als `options_treffend_cookie-{naam}`, dezelfde rijen als de oude ACF-pagina, dus bestaande sites houden hun instellingen.
 
 Kopieer `.env.example` naar `.env` en zet `DEV_HOST` op je lokale site.
 
