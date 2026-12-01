@@ -34,6 +34,13 @@
     let lastFocusableElement = null;
     let focusBeforeModal = null;
     
+    // Consent Mode key per cookie category (used by blocked embeds)
+    const categoryStorage = {
+        analytics: 'analytics_storage',
+        marketing: 'ad_storage',
+        preferences: 'personalization_storage'
+    };
+    
     /**
      * Read from localStorage. Storage can be blocked by the browser.
      */
@@ -91,8 +98,62 @@
             localStorage.setItem('consentTimestamp', Date.now().toString());
         } catch (e) {}
         
+        // Load blocked embeds that are now allowed
+        loadEmbeds(consentMode);
+        
         // Announce to screen readers
         announceStatus('Cookie voorkeuren opgeslagen');
+    }
+    
+    /**
+     * Current consent as categories (true/false)
+     */
+    function getConsentFromStorage() {
+        const consent = getCurrentConsent() || {};
+        return {
+            necessary: true,
+            analytics: consent.analytics_storage === 'granted',
+            marketing: consent.ad_storage === 'granted',
+            preferences: consent.personalization_storage === 'granted'
+        };
+    }
+    
+    /**
+     * Load blocked embeds (iframe[data-cookie-src]) whose category is granted
+     */
+    function loadEmbeds(consentMode) {
+        if (!consentMode) return;
+        
+        document.querySelectorAll('iframe[data-cookie-src]').forEach(function(frame) {
+            if (consentMode[categoryStorage[frame.dataset.cookieCategory]] !== 'granted') return;
+            
+            const placeholder = frame.previousElementSibling;
+            if (placeholder && placeholder.classList.contains('cookie-embed')) {
+                placeholder.remove();
+            }
+            
+            frame.src = frame.dataset.cookieSrc;
+            frame.removeAttribute('data-cookie-src');
+            frame.hidden = false;
+        });
+    }
+    
+    /**
+     * "Accept & load" on a blocked embed: grant only that category
+     */
+    function handleEmbedAccept(button) {
+        const placeholder = button.closest('.cookie-embed');
+        const frame = placeholder.nextElementSibling;
+        const consent = getConsentFromStorage();
+        
+        consent[placeholder.dataset.cookieCategory] = true;
+        setConsent(consent);
+        hideBanner();
+        
+        // Keep keyboard focus on the content that just loaded
+        if (frame && frame.tagName === 'IFRAME') {
+            frame.focus();
+        }
     }
     
     /**
@@ -429,6 +490,15 @@
             });
         }
         
+        // Accept & load buttons on blocked embeds
+        document.addEventListener('click', function(e) {
+            const button = e.target.closest('.cookie-embed-button');
+            if (button) {
+                e.preventDefault();
+                handleEmbedAccept(button);
+            }
+        });
+        
         // Listen for clicks on menu links with cookie settings hash
         // This allows site admins to add a custom link in menus with URL: #cookie-settings
         document.addEventListener('click', function(e) {
@@ -454,6 +524,9 @@
         if (modal) {
             loadConsentIntoCheckboxes();
         }
+        
+        // Load embeds that already have consent
+        loadEmbeds(getCurrentConsent());
     }
     
     // Initialize when DOM is ready
