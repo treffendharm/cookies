@@ -637,6 +637,7 @@ class Treffend_Cookies_ACF
                 'menu_slug'   => 'cookie-options',
                 'position'    => '',
                 'parent_slug' => 'options-general.php', // This places the page under "Settings"
+                'capability'  => 'manage_options', // Code fields output raw HTML: admins only
                 'redirect'    => false,
                 'description' => 'Change the cookie settings',
                 'menu_icon'   => array(

@@ -10,9 +10,11 @@ class Treffend_Cookies_Public
     public static function init()
     {
         add_action('wp_footer', [__CLASS__, 'display_cookie_banner']);
-        add_action('wp_head', [__CLASS__, 'add_header_code']);
+        // Priority 1: the consent default must come before other tags in the head
+        add_action('wp_head', [__CLASS__, 'add_header_code'], 1);
         add_action('wp_body_open', [__CLASS__, 'add_body_code']);
-        add_filter('body_class', [__CLASS__, 'add_dev_mode_attribute']);
+        add_action('wp_footer', [__CLASS__, 'add_footer_code'], 100);
+        add_filter('body_class', [__CLASS__, 'add_dev_mode_class']);
         add_shortcode('treffend_cookie_settings_link', [__CLASS__, 'cookie_settings_link_shortcode']);
     }
     
@@ -47,16 +49,10 @@ class Treffend_Cookies_Public
         }
     }
     
-    public static function add_dev_mode_attribute($classes)
+    public static function add_dev_mode_class($classes)
     {
-        if (function_exists('get_field')) {
-            $dev_mode = get_field('treffend_cookie-dev_mode', 'option');
-            if ($dev_mode) {
-                // Add data attribute via inline script in head
-                add_action('wp_head', function() {
-                    echo '<script>document.body.setAttribute("data-cookie-dev-mode", "true");</script>' . "\n";
-                }, 1);
-            }
+        if (function_exists('get_field') && get_field('treffend_cookie-dev_mode', 'option')) {
+            $classes[] = 'cookie-dev-mode';
         }
         return $classes;
     }
@@ -85,6 +81,14 @@ class Treffend_Cookies_Public
     {
         if (function_exists('get_field')) {
             $code = get_field('treffend_cookie-code_top_body', 'option');
+            echo $code;
+        }
+    }
+
+    public static function add_footer_code()
+    {
+        if (function_exists('get_field')) {
+            $code = get_field('treffend_cookie-code_bottom_body', 'option');
             echo $code;
         }
     }

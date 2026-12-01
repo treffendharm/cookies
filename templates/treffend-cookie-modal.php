@@ -16,7 +16,7 @@
  *
  * @see https://trefdev.nl/treffendcookies/docs/templating/ TO DO: add docs
  * @package TreffendCookiess\Templates
- * @version 1.0.0
+ * @version 1.0.1
  */
 defined('ABSPATH') || exit;
 
@@ -164,22 +164,19 @@ $preferences_desc = $preferences_category['description'] ?? 'Deze cookies onthou
                 <button 
                     type="button" 
                     class="<?= esc_attr($secondary_button_class); ?>" 
-                    id="btn-reject-all-modal"
-                    aria-label="Weiger alle optionele cookies">
+                    id="btn-reject-all-modal">
                     <?= esc_html($button_reject_all); ?>
                 </button>
                 <button 
                     type="button" 
                     class="<?= esc_attr($primary_button_class); ?>" 
-                    id="btn-accept-all-modal"
-                    aria-label="Accepteer alle cookies">
+                    id="btn-accept-all-modal">
                     <?= esc_html($button_accept_all); ?>
                 </button>
                 <button 
                     type="button" 
                     class="<?= esc_attr($primary_button_class); ?>" 
-                    id="btn-save-preferences"
-                    aria-label="Sla cookie voorkeuren op">
+                    id="btn-save-preferences">
                     <?= esc_html($button_save); ?>
                 </button>
             </div>

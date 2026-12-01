@@ -7,8 +7,8 @@
 (function() {
     'use strict';
 
-    // Check if dev mode is enabled (set via PHP)
-    const devMode = document.body.getAttribute('data-cookie-dev-mode') === 'true';
+    // Check if dev mode is enabled (body class set via PHP)
+    const devMode = document.body.classList.contains('cookie-dev-mode');
     
     // Get elements
     const banner = document.getElementById('cookie-consent-banner');
@@ -32,19 +32,31 @@
     let focusableElements = [];
     let firstFocusableElement = null;
     let lastFocusableElement = null;
+    let focusBeforeModal = null;
+    
+    /**
+     * Read from localStorage. Storage can be blocked by the browser.
+     */
+    function getStored(key) {
+        try {
+            return localStorage.getItem(key);
+        } catch (e) {
+            return null;
+        }
+    }
     
     /**
      * Check if consent has been given
      */
     function hasConsent() {
-        return localStorage.getItem('consentMode') !== null;
+        return getStored('consentMode') !== null;
     }
     
     /**
      * Get current consent from localStorage
      */
     function getCurrentConsent() {
-        const stored = localStorage.getItem('consentMode');
+        const stored = getStored('consentMode');
         if (!stored) return null;
         
         try {
@@ -74,8 +86,10 @@
         }
         
         // Store consent
-        localStorage.setItem('consentMode', JSON.stringify(consentMode));
-        localStorage.setItem('consentTimestamp', Date.now().toString());
+        try {
+            localStorage.setItem('consentMode', JSON.stringify(consentMode));
+            localStorage.setItem('consentTimestamp', Date.now().toString());
+        } catch (e) {}
         
         // Announce to screen readers
         announceStatus('Cookie voorkeuren opgeslagen');
@@ -144,6 +158,9 @@
     function openModal() {
         if (!modal) return;
         
+        // Remember where focus was, to return there on close
+        focusBeforeModal = document.activeElement;
+        
         // Load current consent into checkboxes
         loadConsentIntoCheckboxes();
         
@@ -180,13 +197,11 @@
         // Restore body scroll
         document.body.style.overflow = '';
         
-        // Return focus to settings button or banner
-        if (settingsButton) {
-            settingsButton.focus();
-        } else if (banner) {
-            const firstButton = banner.querySelector('a, button');
-            if (firstButton) firstButton.focus();
+        // Return focus to where it was, if that element is still visible
+        if (focusBeforeModal && focusBeforeModal.offsetParent !== null) {
+            focusBeforeModal.focus();
         }
+        focusBeforeModal = null;
         
         // Announce to screen readers
         announceStatus('Cookie instellingen gesloten');

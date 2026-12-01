@@ -5,11 +5,10 @@
         dataLayer.push(arguments);
     }
 
-    // Always set default consent mode (Dutch law: no tracking cookies before consent)
-    // This ensures tracking cookies are NOT placed before user gives consent
-    if (localStorage.getItem('consentMode') === null) {
-        // Default when no consent is given - deny all except necessary
-        gtag('consent', 'default', {
+    // Default consent before any tag loads (Dutch law: no tracking cookies before consent).
+    // Storage can be blocked by the browser, so fall back to denied.
+    (function() {
+        var consent = {
             'ad_storage': 'denied',
             'analytics_storage': 'denied',
             'ad_user_data': 'denied',
@@ -17,30 +16,23 @@
             'personalization_storage': 'denied',
             'functionality_storage': 'denied',
             'security_storage': 'denied',
-        });
-    } else {
-        // Load saved consent preferences
+        };
+        var userId = null;
+
         try {
-            const savedConsent = JSON.parse(localStorage.getItem('consentMode'));
-            gtag('consent', 'default', savedConsent);
-        } catch (e) {
-            // If parsing fails, deny all
-            gtag('consent', 'default', {
-                'ad_storage': 'denied',
-                'analytics_storage': 'denied',
-                'ad_user_data': 'denied',
-                'ad_personalization': 'denied',
-                'personalization_storage': 'denied',
-                'functionality_storage': 'denied',
-                'security_storage': 'denied',
+            var saved = localStorage.getItem('consentMode');
+            if (saved !== null) {
+                consent = JSON.parse(saved);
+            }
+            userId = localStorage.getItem('userId');
+        } catch (e) {}
+
+        gtag('consent', 'default', consent);
+
+        if (userId !== null) {
+            window.dataLayer.push({
+                'user_id': userId
             });
         }
-    }
-
-    if (localStorage.getItem('userId') != null) {
-        // Push user id to dataLayer
-        window.dataLayer.push({
-            'user_id': localStorage.getItem('userId')
-        });
-    }
+    })();
 </script>
