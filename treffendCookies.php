@@ -3,28 +3,154 @@
 Plugin Name: Treffend Cookies
 Plugin URI: https://github.com/treffendharm/cookies
 Description: This plugin adds a cookie banner to your WordPress site. It works with Google Consent mode v2.
-Version: 3.0.3
+Version: 3.1.0
+Requires at least: 6.0
+Requires PHP: 7.4
 Author: Treffend & Co - Harm van de Kraats
 Author URI: https://treffendenco.nl
 License: GPL2
+Update URI: https://github.com/treffendharm/cookies
 */
 
 defined('ABSPATH') || exit;
 
 // Define plugin version
-define('TREFFENDCOOKIE_PLUGIN_VERSION', '2.0.0');
-define('TREFFENDCOOKIES_PLUGIN_DIR', WP_PLUGIN_DIR . '/cookies');
+define('TREFFENDCOOKIE_PLUGIN_VERSION', '3.1.0');
+define('TREFFENDCOOKIES_PLUGIN_DIR', __DIR__);
 define('TREFFENDCOOKIE_TEMPLATES_DIR', TREFFENDCOOKIES_PLUGIN_DIR . '/templates/');
 define('TREFFENDCOOKIE_TEMPLATEPART_DIR', TREFFENDCOOKIES_PLUGIN_DIR . '/template-parts/');
 
 
 /**
- * Retrieves and includes a template file for the treffend_cookie_get_template function.
+ * Default copy used when an option is still empty.
  *
- * @param string $template_name The name of the template file to retrieve.
- * @param array $args Optional. An array of arguments to pass to the template file.
- * @return void
+ * @param string $key
+ * @return string
  */
+function treffend_cookie_default($key)
+{
+    $defaults = array(
+        'title' => 'Cookies',
+        'text' => 'Wij gebruiken cookies om je ervaring op onze website te verbeteren.',
+        'accept' => 'OK',
+        'decline' => 'Weigeren',
+        'settings' => 'Cookie Instellingen',
+        'save' => 'Opslaan',
+        'accept_all' => 'Alles Accepteren',
+        'reject_all' => 'Alles Weigeren',
+        'modal_title' => 'Cookie Instellingen',
+        'modal_description' => 'Kies welke cookies u wilt accepteren. U kunt uw voorkeuren op elk moment wijzigen.',
+        'privacy_label' => 'Privacyverklaring',
+        'cookie_policy_label' => 'Cookiebeleid',
+    );
+
+    return isset($defaults[$key]) ? $defaults[$key] : '';
+}
+
+/**
+ * Option text, or the plugin default when the field is empty.
+ *
+ * @param string $field_name
+ * @param string $default_key
+ * @return string
+ */
+function treffend_cookie_option_text($field_name, $default_key)
+{
+    $fallback = treffend_cookie_default($default_key);
+
+    if (!function_exists('get_field')) {
+        return $fallback;
+    }
+
+    $value = get_field($field_name, 'option');
+
+    if (!is_string($value) || trim($value) === '') {
+        return $fallback;
+    }
+
+    return $value;
+}
+
+/**
+ * ACF link field as url, title and target. Null when no url is set.
+ *
+ * @param string $field_name
+ * @param string $fallback_title
+ * @return array|null
+ */
+function treffend_cookie_get_link($field_name, $fallback_title)
+{
+    if (!function_exists('get_field')) {
+        return null;
+    }
+
+    $field = get_field($field_name, 'option');
+
+    if (is_string($field)) {
+        $url = $field;
+        $title = '';
+        $target = '';
+    } elseif (is_array($field)) {
+        $url = isset($field['url']) ? $field['url'] : '';
+        $title = isset($field['title']) ? $field['title'] : '';
+        $target = isset($field['target']) ? $field['target'] : '';
+    } else {
+        return null;
+    }
+
+    if ($url === '') {
+        return null;
+    }
+
+    return array(
+        'url' => $url,
+        'title' => $title !== '' ? $title : $fallback_title,
+        'target' => $target !== '' ? $target : '_blank',
+    );
+}
+
+/**
+ * Button classes from settings. Empty means the TARS button: `.btn`.
+ *
+ * @param string $field_name
+ * @param string $fallback
+ * @return string
+ */
+function treffend_cookie_button_classes($field_name, $fallback = 'btn')
+{
+    $value = '';
+
+    if (function_exists('get_field')) {
+        $field = get_field($field_name, 'option');
+        $value = is_string($field) ? trim($field) : '';
+    }
+
+    if ($value === '') {
+        $value = $fallback;
+    }
+
+    $classes = preg_split('/\s+/', $value);
+    $classes = array_filter(array_map('sanitize_html_class', $classes));
+    $classes = implode(' ', $classes);
+
+    return apply_filters('treffend_cookie_button_classes', $classes, $field_name);
+}
+
+/**
+ * Modal button classes. Visuals come from the theme button class.
+ *
+ * @param string $variant primary|secondary
+ * @param string $field_name
+ * @return string
+ */
+function treffend_cookie_modal_button_class($variant, $field_name)
+{
+    $variant = $variant === 'secondary' ? 'secondary' : 'primary';
+    $theme_class = treffend_cookie_button_classes($field_name, 'btn');
+
+    return trim($theme_class . ' cookie-modal__button cookie-modal__button--' . $variant);
+}
+
 function treffend_cookie_get_template($template_name, $args = array())
 {
     if (! empty($args) && is_array($args)) {
@@ -42,6 +168,16 @@ function treffend_cookie_get_template($template_name, $args = array())
 
 
 
+
+// Automatic updates from GitHub Releases
+require_once plugin_dir_path(__FILE__) . 'vendor/plugin-update-checker/plugin-update-checker.php';
+
+$treffend_cookies_updater = YahnisElsts\PluginUpdateChecker\v6\PucFactory::buildUpdateChecker(
+    'https://github.com/treffendharm/cookies/',
+    __FILE__,
+    'cookies'
+);
+$treffend_cookies_updater->getVcsApi()->enableReleaseAssets('/cookies\.zip($|[?&#])/i');
 
 // Include necessary files
 require_once plugin_dir_path(__FILE__) . 'includes/class-treffend-cookies-assets.php';
@@ -100,6 +236,3 @@ function treffend_cookie_settings_link($text = 'Cookie Instellingen', $class = '
         );
     }
 }
-
-// TODO: add docs
-// TODO: add automatic updater

@@ -1,32 +1,35 @@
-// CSS Custom Properties for easy theme customization
+// Tokens follow TARS first, then older Treffend themes.
 :root {
-    --cookie-banner-bg: #ffffff;
-    --cookie-banner-text: #000000;
-    --cookie-banner-offset: 2em;
-    --cookie-banner-max-width: 20rem;
-    --cookie-primary-color: #000000;
-    --cookie-primary-text: #ffffff;
-    --cookie-primary-hover: #292929;
-    --cookie-secondary-color: #1e1e1e;
-    --cookie-secondary-bg: #e1e1e1;
-    --cookie-border-radius: 2em;
-    --cookie-transition: 0.2s ease;
-    --cookie-shadow: 0 0 1rem rgba(21, 21, 21, 0.1);
-    --cookie-modal-overlay: rgba(0, 0, 0, 0.75);
-    --cookie-modal-bg: #ffffff;
-    --cookie-modal-text: #000000;
-    --cookie-toggle-active: #000000;
-    --cookie-toggle-inactive: #cccccc;
-    --cookie-focus-color: #0066cc;
-    --cookie-focus-outline: 3px solid var(--cookie-focus-color);
+    --cookie-banner-bg: var(--color-surface, var(--color-background, var(--color-white, #ffffff)));
+    --cookie-banner-text: var(--color-text, var(--text-color-primary, var(--color-black, #111111)));
+    --cookie-banner-offset: 1.5rem;
+    --cookie-banner-max-width: 22rem;
+    --cookie-primary-color: var(--color-primary, var(--color-accent, #111111));
+    --cookie-primary-text: var(--color-white, #ffffff);
+    --cookie-primary-hover: var(--color-primary-dark, var(--color-primary, #292929));
+    --cookie-secondary-color: var(--color-text, var(--text-color-primary, #1e1e1e));
+    --cookie-secondary-bg: var(--color-secondary-light, var(--color-border, #e8e8e8));
+    --cookie-border-radius: var(--radius, var(--radius-card, 0.25rem));
+    --cookie-line: color-mix(in srgb, var(--cookie-banner-text) 16%, transparent);
+    --cookie-transition: var(--transition, 0.2s ease);
+    --cookie-shadow: 0 0 1rem color-mix(in srgb, var(--cookie-banner-text) 12%, transparent);
+    --cookie-modal-overlay: color-mix(in srgb, var(--color-black, #000000) 72%, transparent);
+    --cookie-modal-bg: var(--cookie-banner-bg);
+    --cookie-modal-text: var(--cookie-banner-text);
+    --cookie-toggle-active: var(--cookie-primary-color);
+    --cookie-toggle-inactive: color-mix(in srgb, var(--cookie-banner-text) 28%, var(--cookie-banner-bg));
+    --cookie-focus-outline: 2px dashed var(--color-primary, currentColor);
     --cookie-focus-offset: 2px;
 }
 
 .cookie {
     --_cookie_banner_offset: var(--cookie-banner-offset);
-    font-size: 16px;
+    font-family: var(--font-default, var(--font-text, inherit));
+    font-size: 1rem;
+    line-height: 1.5;
     background-color: var(--cookie-banner-bg);
     color: var(--cookie-banner-text);
+    border: 1px solid var(--cookie-line);
     border-radius: var(--cookie-border-radius);
     box-shadow: var(--cookie-shadow);
     position: fixed;
@@ -35,22 +38,31 @@
     z-index: 99999999;
     flex-direction: column;
 
-    // Banner content
     .title {
-        font-size: 2em;
+        font-family: var(--font-title, var(--font-heading, var(--font-default, inherit)));
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.3;
         margin-bottom: 0.5em;
         display: block;
     }
 
     .text {
         max-width: var(--cookie-banner-max-width);
-    }
 
-    p,
-    a,
-    em,
-    span {
-        font-size: 1em;
+        p,
+        a,
+        em,
+        span {
+            font-size: 1em;
+            line-height: 1.5;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: underline;
+            text-underline-offset: 0.15em;
+        }
     }
 
     .buttons {
@@ -61,76 +73,64 @@
 
         .inner-buttons {
             display: flex;
-            gap: 1em;
-            margin-top: .5em;
-
-        }
-
-        .btn {
-            width: fit-content;
-            background-color: var(--cookie-primary-color);
-            color: var(--cookie-primary-text);
-            border-radius: var(--cookie-border-radius);
-            padding: .875rem 1.875rem;
-            transition: var(--cookie-transition);
-            font-weight: 500;
-            text-decoration: none;
-
-
-            &.btn-settings {
-                padding: 0;
-                background-color: transparent;
-                color: var(--cookie-secondary-color);
-                border: none;
-                text-decoration: underline;
-
-                &:hover,
-                &:focus {
-                    color: var(--cookie-focus-color);
-                }
-            }
-
-            &.btn-accept:hover,
-            &.btn-reject:hover,
-            &.btn-accept:focus,
-            &.btn-reject:focus {
-                background-color: var(--cookie-primary-hover);
-            }
-
-
-
-
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
         }
     }
 
+    .cookie-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35em 1.25em;
+        align-items: baseline;
 
-    // Banner position
+        .cookie-link {
+            padding: 0;
+            background: transparent;
+            color: inherit;
+            border: 0;
+            border-radius: 0;
+            width: auto;
+            font: inherit;
+            text-align: left;
+            text-decoration: underline;
+            text-underline-offset: 0.15em;
+            cursor: pointer;
+
+            &:hover {
+                color: var(--color-primary, inherit);
+            }
+
+            &:focus-visible {
+                outline: var(--cookie-focus-outline);
+                outline-offset: var(--cookie-focus-offset);
+            }
+        }
+    }
+
     &.banner-right_bottom {
         padding: var(--_cookie_banner_offset);
         right: var(--_cookie_banner_offset);
         bottom: var(--_cookie_banner_offset);
-        // max-width: var(--cookie-banner-max-width);
     }
 
     &.banner-left_bottom {
         padding: var(--_cookie_banner_offset);
         left: var(--_cookie_banner_offset);
         bottom: var(--_cookie_banner_offset);
-        // max-width: var(--cookie-banner-max-width);
     }
 
     &.banner-left_top {
         padding: var(--_cookie_banner_offset);
         left: var(--_cookie_banner_offset);
         top: var(--_cookie_banner_offset);
-        // max-width: var(--cookie-banner-max-width);
     }
 
     &.banner-right_top {
         padding: var(--_cookie_banner_offset);
         right: var(--_cookie_banner_offset);
         top: var(--_cookie_banner_offset);
-        // max-wiFdth: var(--cookie-banner-max-width);
     }
 
     &.bar-bottom {
@@ -138,8 +138,8 @@
         bottom: var(--_cookie_banner_offset);
         left: var(--_cookie_banner_offset);
         right: var(--_cookie_banner_offset);
-        color: #1e1e1e;
-        background-color: #ffffff;
+        color: var(--cookie-banner-text);
+        background-color: var(--cookie-banner-bg);
         justify-content: space-between;
         align-items: center;
         gap: 1em;
@@ -150,25 +150,6 @@
 
         .title {
             display: none;
-        }
-    }
-
-    .privacy-link {
-        margin-top: 1em;
-        font-size: 0.9em;
-
-        .cookie-link {
-            color: var(--cookie-secondary-color);
-            text-decoration: underline;
-
-            &:hover {
-                color: var(--cookie-primary-color);
-            }
-
-            &:focus {
-                outline: var(--cookie-focus-outline);
-                outline-offset: var(--cookie-focus-offset);
-            }
         }
     }
 }
@@ -182,7 +163,8 @@
     width: 100%;
     height: 100%;
     z-index: 999999999999998;
-    font-size: 16px;
+    font-family: var(--font-default, var(--font-text, inherit));
+    font-size: 1rem;
 
     &[aria-hidden="true"] {
         display: none;
@@ -208,7 +190,8 @@
         position: relative;
         background-color: var(--cookie-modal-bg);
         color: var(--cookie-modal-text);
-        border-radius: 1em;
+        border: 1px solid var(--cookie-line);
+        border-radius: var(--cookie-border-radius);
         max-height: 90vh;
         width: 100%;
         max-width: 600px;
@@ -224,11 +207,12 @@
         justify-content: space-between;
         align-items: center;
         padding: 1.5em;
-        border-bottom: 1px solid #e0e0e0;
+        border-bottom: 1px solid var(--cookie-line);
     }
 
     &__title {
         margin: 0;
+        font-family: var(--font-title, var(--font-heading, var(--font-default, inherit)));
         font-size: 1.5em;
         font-weight: bold;
         color: var(--cookie-modal-text);
@@ -253,7 +237,7 @@
             background-color: var(--cookie-secondary-bg);
         }
 
-        &:focus {
+        &:focus-visible {
             outline: var(--cookie-focus-outline);
             outline-offset: var(--cookie-focus-offset);
         }
@@ -292,7 +276,7 @@
             color: var(--cookie-primary-hover);
         }
 
-        &:focus {
+        &:focus-visible {
             outline: var(--cookie-focus-outline);
             outline-offset: var(--cookie-focus-offset);
         }
@@ -300,48 +284,15 @@
 
     &__footer {
         padding: 1.5em;
-        border-top: 1px solid #e0e0e0;
+        border-top: 1px solid var(--cookie-line);
     }
 
     &__actions {
         display: flex;
-        gap: 1em;
+        gap: 0.75rem;
         flex-wrap: wrap;
+        align-items: center;
         justify-content: flex-end;
-    }
-
-    &__button {
-        padding: .875rem 1.875rem;
-        border-radius: var(--cookie-border-radius);
-        border: 2px solid transparent;
-        font-size: 1em;
-        cursor: pointer;
-        transition: var(--cookie-transition);
-        font-weight: 500;
-
-        &:focus {
-            outline: var(--cookie-focus-outline);
-            outline-offset: var(--cookie-focus-offset);
-        }
-
-        &--primary {
-            background-color: var(--cookie-primary-color);
-            color: var(--cookie-primary-text);
-
-            &:hover {
-                background-color: var(--cookie-primary-hover);
-            }
-        }
-
-        &--secondary {
-            background-color: transparent;
-            color: var(--cookie-secondary-color);
-            border-color: var(--cookie-secondary-color);
-
-            &:hover {
-                background-color: var(--cookie-secondary-bg);
-            }
-        }
     }
 }
 
@@ -349,7 +300,7 @@
 .cookie-category {
     margin-bottom: 2em;
     padding-bottom: 1.5em;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--cookie-line);
 
     &:last-child {
         border-bottom: none;
@@ -363,7 +314,7 @@
             padding: 0.25em 0.75em;
             background-color: var(--cookie-secondary-bg);
             color: var(--cookie-secondary-color);
-            border-radius: 1em;
+            border-radius: var(--radius-pill, 1rem);
             font-size: 0.875em;
             font-weight: 500;
         }
@@ -378,6 +329,7 @@
 
     &__title {
         margin: 0;
+        font-family: var(--font-title, var(--font-heading, var(--font-default, inherit)));
         font-size: 1.25em;
         font-weight: 600;
         color: var(--cookie-modal-text);
@@ -405,7 +357,7 @@
         height: 0;
         position: absolute;
 
-        &:focus+.cookie-toggle__slider {
+        &:focus-visible+.cookie-toggle__slider {
             outline: var(--cookie-focus-outline);
             outline-offset: var(--cookie-focus-offset);
         }
@@ -437,7 +389,7 @@
             width: 1.5em;
             left: 0.25em;
             bottom: 0.125em;
-            background-color: white;
+            background-color: var(--color-white, #ffffff);
             transition: var(--cookie-transition);
             border-radius: 50%;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
@@ -459,7 +411,7 @@
 }
 
 // Responsive Design
-@media (max-width: 768px) {
+@media (max-width: 48rem) {
     .cookie-modal {
         &__container {
             max-width: 95%;
@@ -468,10 +420,7 @@
 
         &__actions {
             flex-direction: column;
-
-            .cookie-modal__button {
-                width: 100%;
-            }
+            align-items: stretch;
         }
     }
 
@@ -484,14 +433,53 @@
     }
 }
 
-// Respect prefers-reduced-motion
+// Respect prefers-reduced-motion inside the banner only.
+// A global rule here would flatten motion in the theme.
 @media (prefers-reduced-motion: reduce) {
 
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+    .cookie,
+    .cookie-modal,
+    .cookie-toggle {
+        animation-duration: 0.01ms;
+        animation-iteration-count: 1;
+        transition-duration: 0.01ms;
+
+        &::before,
+        &::after {
+            animation-duration: 0.01ms;
+            animation-iteration-count: 1;
+            transition-duration: 0.01ms;
+        }
+    }
+}
+
+// Fallback when the theme has no `.btn`.
+// Specificity stays 0 so a real theme button always wins.
+:where(.btn-accept, .btn-decline, .cookie-modal__button) {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.25rem;
+    border: 0;
+    background-color: var(--cookie-primary-color);
+    color: var(--cookie-primary-text);
+    cursor: pointer;
+    font-family: var(--font-button, var(--font-default, var(--font-text, inherit)));
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    appearance: none;
+    transition: background-color var(--cookie-transition), color var(--cookie-transition);
+
+    &:hover {
+        background-color: var(--cookie-primary-hover);
+    }
+
+    &:focus-visible {
+        outline: var(--cookie-focus-outline);
+        outline-offset: var(--cookie-focus-offset);
     }
 }

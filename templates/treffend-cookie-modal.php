@@ -20,23 +20,15 @@
  */
 defined('ABSPATH') || exit;
 
-// Get ACF fields
-$modal_title = get_field('treffend_cookie-modal_title', 'option') ?: 'Cookie Instellingen';
-$modal_description = get_field('treffend_cookie-modal_description', 'option') ?: 'Kies welke cookies u wilt accepteren. U kunt uw voorkeuren op elk moment wijzigen.';
-$privacy_link_field = get_field('treffend_cookie-privacy_link', 'option');
-$cookie_policy_link_field = get_field('treffend_cookie-cookie_policy_link', 'option');
-$button_save = get_field('treffend_cookie-button_save', 'option') ?: 'Opslaan';
-$button_accept_all = get_field('treffend_cookie-button_accept_all', 'option') ?: 'Alles Accepteren';
-$button_reject_all = get_field('treffend_cookie-button_reject_all', 'option') ?: 'Alles Weigeren';
-
-// Handle ACF link field (can be array or string for backwards compatibility)
-$privacy_link = is_array($privacy_link_field) ? ($privacy_link_field['url'] ?? '') : ($privacy_link_field ?? '');
-$privacy_link_title = is_array($privacy_link_field) ? ($privacy_link_field['title'] ?? 'Privacyverklaring') : 'Privacyverklaring';
-$privacy_link_target = is_array($privacy_link_field) ? ($privacy_link_field['target'] ?? '_blank') : '_blank';
-
-$cookie_policy_link = is_array($cookie_policy_link_field) ? ($cookie_policy_link_field['url'] ?? '') : ($cookie_policy_link_field ?? '');
-$cookie_policy_link_title = is_array($cookie_policy_link_field) ? ($cookie_policy_link_field['title'] ?? 'Cookiebeleid') : 'Cookiebeleid';
-$cookie_policy_link_target = is_array($cookie_policy_link_field) ? ($cookie_policy_link_field['target'] ?? '_blank') : '_blank';
+$modal_title = treffend_cookie_option_text('treffend_cookie-modal_title', 'modal_title');
+$modal_description = treffend_cookie_option_text('treffend_cookie-modal_description', 'modal_description');
+$privacy_link = treffend_cookie_get_link('treffend_cookie-privacy_link', treffend_cookie_default('privacy_label'));
+$cookie_policy_link = treffend_cookie_get_link('treffend_cookie-cookie_policy_link', treffend_cookie_default('cookie_policy_label'));
+$button_save = treffend_cookie_option_text('treffend_cookie-button_save', 'save');
+$button_accept_all = treffend_cookie_option_text('treffend_cookie-button_accept_all', 'accept_all');
+$button_reject_all = treffend_cookie_option_text('treffend_cookie-button_reject_all', 'reject_all');
+$primary_button_class = treffend_cookie_modal_button_class('primary', 'treffend_cookie-button_class_primary');
+$secondary_button_class = treffend_cookie_modal_button_class('secondary', 'treffend_cookie-button_class_secondary');
 
 // Get category configurations
 $analytics_category = get_field('treffend_cookie-category_analytics', 'option');
@@ -81,13 +73,13 @@ $preferences_desc = $preferences_category['description'] ?? 'Deze cookies onthou
             <?php if ($privacy_link || $cookie_policy_link): ?>
             <div class="cookie-modal__links">
                 <?php if ($privacy_link): ?>
-                    <a href="<?= esc_url($privacy_link); ?>" class="cookie-modal__link" target="<?= esc_attr($privacy_link_target); ?>" rel="noopener noreferrer">
-                        <?= esc_html($privacy_link_title); ?>
+                    <a href="<?= esc_url($privacy_link['url']); ?>" class="cookie-modal__link" target="<?= esc_attr($privacy_link['target']); ?>" rel="noopener noreferrer">
+                        <?= esc_html($privacy_link['title']); ?>
                     </a>
                 <?php endif; ?>
                 <?php if ($cookie_policy_link): ?>
-                    <a href="<?= esc_url($cookie_policy_link); ?>" class="cookie-modal__link" target="<?= esc_attr($cookie_policy_link_target); ?>" rel="noopener noreferrer">
-                        <?= esc_html($cookie_policy_link_title); ?>
+                    <a href="<?= esc_url($cookie_policy_link['url']); ?>" class="cookie-modal__link" target="<?= esc_attr($cookie_policy_link['target']); ?>" rel="noopener noreferrer">
+                        <?= esc_html($cookie_policy_link['title']); ?>
                     </a>
                 <?php endif; ?>
             </div>
@@ -171,21 +163,21 @@ $preferences_desc = $preferences_category['description'] ?? 'Deze cookies onthou
             <div class="cookie-modal__actions">
                 <button 
                     type="button" 
-                    class="cookie-modal__button cookie-modal__button--secondary" 
+                    class="<?= esc_attr($secondary_button_class); ?>" 
                     id="btn-reject-all-modal"
                     aria-label="Weiger alle optionele cookies">
                     <?= esc_html($button_reject_all); ?>
                 </button>
                 <button 
                     type="button" 
-                    class="cookie-modal__button cookie-modal__button--primary" 
+                    class="<?= esc_attr($primary_button_class); ?>" 
                     id="btn-accept-all-modal"
                     aria-label="Accepteer alle cookies">
                     <?= esc_html($button_accept_all); ?>
                 </button>
                 <button 
                     type="button" 
-                    class="cookie-modal__button cookie-modal__button--primary" 
+                    class="<?= esc_attr($primary_button_class); ?>" 
                     id="btn-save-preferences"
                     aria-label="Sla cookie voorkeuren op">
                     <?= esc_html($button_save); ?>
