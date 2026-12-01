@@ -3,7 +3,7 @@
 Plugin Name: Treffend Cookies
 Plugin URI: https://github.com/treffendharm/cookies
 Description: This plugin adds a cookie banner to your WordPress site. It works with Google Consent mode v2.
-Version: 3.1.0
+Version: 3.1.1
 Requires at least: 6.0
 Requires PHP: 7.4
 Author: Treffend & Co - Harm van de Kraats
@@ -15,7 +15,7 @@ Update URI: https://github.com/treffendharm/cookies
 defined('ABSPATH') || exit;
 
 // Define plugin version
-define('TREFFENDCOOKIE_PLUGIN_VERSION', '3.1.0');
+define('TREFFENDCOOKIE_PLUGIN_VERSION', '3.1.1');
 define('TREFFENDCOOKIES_PLUGIN_DIR', __DIR__);
 define('TREFFENDCOOKIE_TEMPLATES_DIR', TREFFENDCOOKIES_PLUGIN_DIR . '/templates/');
 define('TREFFENDCOOKIE_TEMPLATEPART_DIR', TREFFENDCOOKIES_PLUGIN_DIR . '/template-parts/');

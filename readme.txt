@@ -4,7 +4,7 @@ Tags: cookies, cookie banner, consent mode, gdpr
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 3.1.0
+Stable tag: 3.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,6 +17,10 @@ Voegt een cookiebanner en een instellingenvenster toe aan je WordPress-site. Wer
 Updates komen automatisch binnen via GitHub Releases van treffendharm/cookies.
 
 == Changelog ==
+
+= 3.1.1 =
+* Releaseproces vereenvoudigd: versie en changelog komen uit de tag
+* Build-tooling bijgewerkt (beveiligingsupdates, niet in de plugin zelf)
 
 = 3.1.0 =
 * Automatische updates via GitHub Releases.
