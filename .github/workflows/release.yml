@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check version
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          HEADER=$(grep -m1 '^Version:' treffendCookies.php | awk '{print $2}')
+          CONSTANT=$(grep -m1 "TREFFENDCOOKIE_PLUGIN_VERSION'," treffendCookies.php | sed -E "s/.*, '([^']+)'.*/\1/")
+          STABLE=$(grep -m1 '^Stable tag:' readme.txt | awk '{print $3}')
+          echo "tag=$TAG header=$HEADER constant=$CONSTANT readme=$STABLE"
+          if [ "$TAG" != "$HEADER" ] || [ "$TAG" != "$CONSTANT" ] || [ "$TAG" != "$STABLE" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME komt niet overeen met de versie in treffendCookies.php of readme.txt"
+            exit 1
+          fi
+
+      - name: Build zip
+        run: |
+          mkdir -p build/cookies
+          rsync -a --exclude-from=.distignore ./ build/cookies/
+          cd build && zip -qr cookies.zip cookies
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" build/cookies.zip --clobber
