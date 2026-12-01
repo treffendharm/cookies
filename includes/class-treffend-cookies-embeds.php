@@ -10,10 +10,7 @@
  */
 class Treffend_Cookies_Embeds
 {
-    public static function init()
-    {
-        add_action('template_redirect', [__CLASS__, 'start_buffer']);
-    }
+    // Runs inside the page buffer of Treffend_Cookies_Scripts
 
     /**
      * Services that can be blocked. Add your own with the filter.
@@ -51,27 +48,14 @@ class Treffend_Cookies_Embeds
         }
 
         $settings = array(
-            'block' => (bool) get_field('treffend_cookie-embeds_block', 'option'),
-            'nocookie' => (bool) get_field('treffend_cookie-embeds_youtube_nocookie', 'option'),
+            'block' => (bool) treffend_cookie_field('treffend_cookie-embeds_block'),
+            'nocookie' => (bool) treffend_cookie_field('treffend_cookie-embeds_youtube_nocookie'),
             'text' => treffend_cookie_option_text('treffend_cookie-embeds_text', 'embed_text'),
             'button' => treffend_cookie_option_text('treffend_cookie-embeds_button', 'embed_button'),
             'button_class' => treffend_cookie_button_classes('treffend_cookie-button_class_primary', 'btn'),
         );
 
         return $settings;
-    }
-
-    public static function start_buffer()
-    {
-        if (!function_exists('get_field') || is_admin() || is_feed() || is_embed() || wp_doing_ajax() || is_customize_preview()) {
-            return;
-        }
-
-        $settings = self::settings();
-
-        if ($settings['block'] || $settings['nocookie']) {
-            ob_start([__CLASS__, 'filter_html']);
-        }
     }
 
     public static function filter_html($html)
@@ -104,6 +88,9 @@ class Treffend_Cookies_Embeds
         if (!$service) {
             return $tag;
         }
+
+        // For the status on the settings page, also when blocking is off
+        Treffend_Cookies_Scripts::note('embeds', $service);
 
         $settings = self::settings();
 
@@ -138,7 +125,7 @@ class Treffend_Cookies_Embeds
      */
     public static function service_category($service)
     {
-        $category = get_field('treffend_cookie-embeds_category_' . $service, 'option');
+        $category = treffend_cookie_field('treffend_cookie-embeds_category_' . $service);
 
         return in_array($category, array('marketing', 'analytics', 'preferences'), true) ? $category : 'marketing';
     }

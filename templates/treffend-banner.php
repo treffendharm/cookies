@@ -19,7 +19,7 @@
  */
 defined('ABSPATH') || exit;
 
-$banner_style = get_field('treffend_cookie-banner_style', 'option') ?: 'banner-right_bottom';
+$banner_style = treffend_cookie_field('treffend_cookie-banner_style') ?: 'banner-right_bottom';
 $banner_title = treffend_cookie_option_text('treffend_cookie-banner_title', 'title');
 $banner_text = treffend_cookie_option_text('treffend_cookie-banner_text', 'text');
 

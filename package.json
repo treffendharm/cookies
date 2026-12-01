@@ -3,12 +3,16 @@
     "version": "1.0.0",
     "scripts": {
         "dev": "export $(grep -o \"^[^#]*\" .env | xargs) && l4",
-        "build": "l4 build --prod"
+        "build": "l4 build --prod && npm run build:admin",
+        "build:admin": "wp-scripts build src/admin/index.js --output-path=dist/admin",
+        "dev:admin": "wp-scripts start src/admin/index.js --output-path=dist/admin"
     },
     "author": "Harm van de Kraats",
     "license": "ISC",
     "devDependencies": {
-        "@labelvier/starter-kit-engine": "^1.4.5"
+        "@labelvier/starter-kit-engine": "^1.4.5",
+        "@wordpress/icons": "^10.32.0",
+        "@wordpress/scripts": "^30.27.0"
     },
     "overrides": {
         "cross-spawn@<6.0.7": "^6.0.10",
