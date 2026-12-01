@@ -14,11 +14,11 @@ $decline_class = trim($secondary_class . ' btn-decline');
 ?>
 
 <div class="inner-buttons">
-    <button type="button" id="btn-accept-all" class="<?= esc_attr($accept_class); ?>" aria-label="Accepteer alle cookies">
+    <button type="button" id="btn-accept-all" class="<?= esc_attr($accept_class); ?>">
         <?= esc_html($button_accept); ?>
     </button>
 
-    <button type="button" id="btn-reject-all" class="<?= esc_attr($decline_class); ?>" aria-label="Weiger alle cookies">
+    <button type="button" id="btn-reject-all" class="<?= esc_attr($decline_class); ?>">
         <?= esc_html($button_decline); ?>
     </button>
 </div>
@@ -36,7 +36,7 @@ $decline_class = trim($secondary_class . ' btn-decline');
         </a>
     <?php endif; ?>
 
-    <button type="button" id="btn-cookie-settings" class="cookie-link" aria-label="Open cookie instellingen">
+    <button type="button" id="btn-cookie-settings" class="cookie-link">
         <?= esc_html($button_settings); ?>
     </button>
 </div>
