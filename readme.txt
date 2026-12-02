@@ -16,6 +16,10 @@ Voegt een cookiebanner en een instellingenvenster toe aan je WordPress-site. Wer
 
 Updates komen automatisch binnen via GitHub Releases van treffendharm/cookies.
 
+== Credits ==
+
+Cookie-herkenning in de scan gebruikt de Open Cookie Database (https://github.com/jkwakman/Open-Cookie-Database), Apache License 2.0. Zie data/open-cookie-database-LICENSE.txt.
+
 == Changelog ==
 
 = 3.1.1 =

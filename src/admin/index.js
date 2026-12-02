@@ -19,7 +19,7 @@ import {
 import {
     Icon,
     check,
-    warning as warningIcon,
+    caution as warningIcon,
     brush,
     calendar,
     category,
@@ -294,6 +294,7 @@ function Scan({ values, setValue, setDetected, notify }) {
             {scan && (
                 <p className="meta">
                     Zet <code>[treffend_cookie_tabel]</code> op je cookiebeleid-pagina voor een overzicht van deze cookies per categorie.
+                    {' '}Herkenning: eigen lijst en de Open Cookie Database.
                 </p>
             )}
         </>
