@@ -12,8 +12,8 @@
     "license": "ISC",
     "devDependencies": {
         "@labelvier/starter-kit-engine": "^1.4.5",
-        "@wordpress/icons": "^21.0.0",
-        "@wordpress/scripts": "^37.2.0"
+        "@wordpress/icons": "^21.1.0",
+        "@wordpress/scripts": "^37.3.0"
     },
     "overrides": {
         "cross-spawn@<6.0.7": "^6.0.10",
